@@ -64,6 +64,31 @@
   .pin.sel { outline: 3px solid var(--ink); }
   .plane { font-size: 13px; background: #1d2433; color: #fff; border-radius: 6px; padding: 1px 5px; white-space: nowrap; transform: translate(-50%, -50%); display: inline-block; box-shadow: 0 1px 3px rgba(0,0,0,.3); }
   .foot { font-size: 11.5px; color: var(--muted); margin-top: 16px; line-height: 1.5; }
+  .tabs { display: flex; gap: 4px; margin: 8px 0 12px; border-bottom: 1px solid var(--line); }
+  .tabs button { border: 0; background: none; padding: 8px 12px; font: inherit; font-weight: 600; color: var(--muted); border-bottom: 3px solid transparent; margin-bottom: -1px; cursor: pointer; }
+  .tabs button.on { color: var(--accent); border-bottom-color: var(--accent); }
+  :root { --isla: #0f766e; --sur: #3b6fd8; --norte: #c2410c; }
+  .fcard { border: 1px solid var(--line); border-radius: 12px; overflow: hidden; margin-bottom: 14px; cursor: pointer; background: #fff; }
+  .fcard.sel { outline: 3px solid var(--accent); outline-offset: -1px; }
+  .fcard .ph { position: relative; aspect-ratio: 16 / 9; background: #e5e7eb; }
+  .fcard .ph img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .fcard .ph .fnum { position: absolute; top: 8px; left: 8px; transform: none; }
+  .fcard .fbody { padding: 10px 12px 12px; }
+  .fcard h3 { margin: 0; font-size: 16px; }
+  .fcard .meta { color: var(--muted); font-size: 12.5px; margin-top: 2px; }
+  .fcard p { margin: 6px 0 8px; font-size: 13.5px; }
+  .ztag { display: inline-block; font-size: 11px; font-weight: 600; padding: 1px 7px; border-radius: 10px; margin-left: 4px; vertical-align: middle; color: #fff; }
+  .ztag.isla { background: var(--isla); } .ztag.sur { background: var(--sur); } .ztag.norte { background: var(--norte); }
+  .pc { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; font-size: 12.5px; }
+  .pc ul { margin: 0; padding: 0; list-style: none; }
+  .pc li { margin: 2px 0; padding-left: 16px; text-indent: -16px; }
+  .pros li::before { content: "✓ "; color: var(--green); font-weight: 700; }
+  .cons li::before { content: "✗ "; color: var(--red); font-weight: 700; }
+  .credit { font-size: 11px; color: var(--muted); margin-top: 8px; }
+  .quoted { display: inline-block; background: #e6f2f0; color: var(--accent); font-size: 12px; padding: 2px 8px; border-radius: 10px; margin-top: 6px; }
+  .fnum { display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; border-radius: 50%; color: #fff; font-weight: 700; font-size: 12px; border: 2px solid #fff; box-shadow: 0 1px 4px rgba(0,0,0,.4); transform: translate(-50%, -50%); }
+  .fnum.isla { background: var(--isla); } .fnum.sur { background: var(--sur); } .fnum.norte { background: var(--norte); }
+  .fnum.sel { outline: 3px solid var(--ink); }
   @media (max-width: 900px) {
     html, body { height: auto; }
     .app { display: flex; flex-direction: column; height: auto; }
@@ -78,6 +103,8 @@
     .pin { font-size: 11px; padding: 2px 6px; }
     .legend { font-size: 11px; max-width: 210px; }
     #detail { scroll-margin-top: calc(42svh + 8px); }
+    .pc { grid-template-columns: 1fr; }
+    .fcard { scroll-margin-top: calc(42svh + 8px); }
   }
 </style>
 </head>
@@ -85,6 +112,11 @@
 <div class="app">
   <aside>
     <h1>🇧🇷 Semana de playa en pareja — enero 2027</h1>
+    <nav class="tabs" id="tabs">
+      <button data-tab="compare" class="on">Comparativo</button>
+      <button data-tab="fln">Desde Floripa</button>
+    </nav>
+    <section id="tab-compare">
     <div class="sub">Desde Buenos Aires · 7 noches · 2 personas · vuelos ida y vuelta · fechas elegidas por el pasaje más barato · precios vistos el 2/12/2026 (USD)</div>
 
     <div class="controls">
@@ -110,6 +142,19 @@
       <b>Cómo se calculan los costos.</b> Para cada aeropuerto se revisaron las 11 salidas posibles de 7 noches dentro de la ventana (3–7 ene y 23–28 ene) y se eligió la ida y vuelta más barata. Por persona = ese vuelo + la mitad del Airbnb para esas mismas fechas. Noronha suma ~US$ 204,50 por persona de tasas de la isla (TPA + parque nacional). Total = 2 × por persona.
       No incluye: traslados del aeropuerto al pueblo, ni una noche cerca del aeropuerto para vuelos de madrugada. Algunas de las tarifas más baratas tienen escalas muy largas: el detalle de cada destino muestra la alternativa más rápida. Pronóstico climático: boletines de El Niño de INMET/MetSul, noviembre 2026.
     </div>
+    </section>
+
+    <section id="tab-fln" hidden>
+      <div class="sub" id="flnHead"></div>
+      <div class="weather wet" style="margin:0 0 12px">Pronóstico El Niño: el sur viene más lluvioso de lo normal (INMET/MetSul). Conviene reservar con cancelación flexible.</div>
+      <div class="controls">
+        <label class="chk"><input type="checkbox" data-zone="isla" checked> Isla de Florianópolis</label>
+        <label class="chk"><input type="checkbox" data-zone="sur" checked> Continente sur</label>
+        <label class="chk"><input type="checkbox" data-zone="norte" checked> Continente norte</label>
+      </div>
+      <div id="flnList"></div>
+      <div class="foot">Tiempos aproximados en auto desde el aeropuerto de Florianópolis (FLN), sin tránsito; en enero pueden duplicarse. Fotos: Wikimedia Commons, con autor y licencia en cada tarjeta.</div>
+    </section>
   </aside>
   <div id="map"></div>
 </div>
@@ -400,7 +445,188 @@ function select(id, pan) {
   if (isMobile()) document.getElementById("detail").scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
-function render() { drawTable(); drawMap(); drawDetail(); }
+function render() {
+  if (state.tab === "fln") { drawFln(); return; }
+  drawTable(); drawMap(); drawDetail();
+}
+
+// ---------- pestaña "Desde Floripa" ----------
+const ZONES = { isla: "Isla", sur: "Continente sur", norte: "Continente norte" };
+const WM = "https://thumb.wikimedia.org/wikipedia/commons/thumb/";
+const FLN_OPTIONS = [
+  { id: "lagoa", name: "Lagoa da Conceição", zone: "isla", lat: -27.603, lng: -48.467, time: "~25 min",
+    desc: "El corazón bohemio de la isla: laguna, dunas de Joaquina y la mayor oferta de bares y restaurantes.",
+    pros: ["Mucha gastronomía y vida nocturna", "Base céntrica para recorrer toda la isla", "Atardeceres sobre la laguna"],
+    cons: ["No es playa de mar (Joaquina y Mole a 10 min)", "Tránsito pesado en enero", "Ruidoso los fines de semana"],
+    photo: { src: WM + "f/fd/ViewLagoadaConceicao-feb2015.JPG/960px-ViewLagoadaConceicao-feb2015.JPG", page: "https://commons.wikimedia.org/wiki/File:ViewLagoadaConceicao-feb2015.JPG", by: "Ezarate", lic: "CC BY-SA 4.0" } },
+  { id: "barra", name: "Barra da Lagoa", zone: "isla", lat: -27.575, lng: -48.426, time: "~35 min",
+    desc: "Villa de pescadores donde el canal de la laguna llega al mar; playa amplia y piscinas naturales en la Prainha.",
+    pros: ["Mar más calmo que el resto del este", "Mariscos frescos a buen precio", "Sendero a la Prainha y piscinas naturales"],
+    cons: ["Muy concurrida en temporada", "Poca vida nocturna propia (Lagoa a 15 min)"],
+    photo: { src: WM + "3/34/Barra_da_Lagoa_from_a_trail_nearby.jpg/960px-Barra_da_Lagoa_from_a_trail_nearby.jpg", page: "https://commons.wikimedia.org/wiki/File:Barra_da_Lagoa_from_a_trail_nearby.jpg", by: "Mx. Granger", lic: "CC0" } },
+  { id: "mole", name: "Praia Mole", zone: "isla", lat: -27.603, lng: -48.433, time: "~30 min",
+    desc: "Arena gruesa entre morros, olas para surf y paradores con música; al lado está Galheta (naturista).",
+    pros: ["Paisaje muy lindo", "Ambiente joven y paradores", "A 10 min de Lagoa"],
+    cons: ["Mar fuerte, no ideal para nadar", "Casi no hay alojamiento frente a la playa", "Estacionamiento difícil"],
+    photo: { src: WM + "1/1c/Praia_Mole_em_Florianopolis.jpg/960px-Praia_Mole_em_Florianopolis.jpg", page: "https://commons.wikimedia.org/wiki/File:Praia_Mole_em_Florianopolis.jpg", by: "Otávio Astor Vaz Costa", lic: "CC0" } },
+  { id: "campeche", name: "Campeche e Ilha do Campeche", zone: "isla", lat: -27.680, lng: -48.480, time: "~15 min",
+    desc: "Playa larga frente a la Ilha do Campeche, isla protegida de agua turquesa a la que se llega en lancha.",
+    pros: ["A minutos del aeropuerto", "Excursión a la Ilha do Campeche (agua cristalina)", "Barrio tranquilo con buenos cafés"],
+    cons: ["La isla tiene cupo diario de visitantes: reservar", "Mar abierto con oleaje", "Zona residencial, poco encanto de pueblo"],
+    photo: { src: "https://upload.wikimedia.org/wikipedia/commons/7/70/Ilha_do_Campeche_em_Florian%C3%B3polis.jpg", page: "https://commons.wikimedia.org/wiki/File:Ilha_do_Campeche_em_Florian%C3%B3polis.jpg", by: "Boaventuravinicius", lic: "CC BY-SA 4.0" } },
+  { id: "matadeiro", name: "Armação y Matadeiro", zone: "isla", lat: -27.756, lng: -48.499, time: "~30 min",
+    desc: "Ensenada chica a la que se llega caminando desde Armação; punto de partida del sendero a Lagoinha do Leste.",
+    pros: ["Muy tranquilo y verde", "Playa sin autos", "Base ideal para trekking"],
+    cons: ["Pocos restaurantes y servicios", "Alojamiento limitado", "Mar con olas"],
+    photo: { src: WM + "8/83/Praia_do_Matadeiro_Florianopolis-SC_By_Mauro_Soares_-_panoramio.jpg/960px-Praia_do_Matadeiro_Florianopolis-SC_By_Mauro_Soares_-_panoramio.jpg", page: "https://commons.wikimedia.org/wiki/File:Praia_do_Matadeiro_Florianopolis-SC_By_Mauro_Soares_-_panoramio.jpg", by: "Mauro Soares", lic: "CC BY-SA 3.0" } },
+  { id: "lagoinha", name: "Pântano do Sul y Lagoinha do Leste", zone: "isla", lat: -27.776, lng: -48.487, time: "~35 min + 1h30 a pie",
+    desc: "Lagoinha es una playa salvaje con laguna, solo a pie o en lancha; Pântano do Sul, la base, es un pueblo de pescadores.",
+    pros: ["Para muchos, la playa más linda de la isla", "Restaurantes de pescado en Pântano do Sul", "Senderos con miradores"],
+    cons: ["Lagoinha no tiene alojamiento ni servicios", "Trekking exigente con calor", "Alojamiento simple y escaso en Pântano"],
+    photo: { src: WM + "f/fb/Praia_da_Lagoinha_do_Leste%2C_Florian%C3%B3polis.jpg/960px-Praia_da_Lagoinha_do_Leste%2C_Florian%C3%B3polis.jpg", page: "https://commons.wikimedia.org/wiki/File:Praia_da_Lagoinha_do_Leste,_Florian%C3%B3polis.jpg", by: "Papa Pic", lic: "CC0" } },
+  { id: "ribeirao", name: "Ribeirão da Ilha", zone: "isla", lat: -27.711, lng: -48.563, time: "~25 min",
+    desc: "Pueblo azoriano del siglo XVIII sobre la bahía sur: casas de colores y las ostras más famosas de Brasil.",
+    pros: ["Muy romántico y tranquilo", "Gastronomía (ostras)", "Cerca del aeropuerto"],
+    cons: ["Bahía sin olas ni arena linda: no es para tomar sol", "Lejos de las playas oceánicas (30–40 min)"],
+    photo: { src: WM + "b/b1/Ribeir%C3%A3o_da_Ilha_%281%29.jpg/960px-Ribeir%C3%A3o_da_Ilha_%281%29.jpg", page: "https://commons.wikimedia.org/wiki/File:Ribeir%C3%A3o_da_Ilha_(1).jpg", by: "Rodrigo.Argenton", lic: "CC BY-SA 3.0" } },
+  { id: "santoantonio", name: "Santo Antônio de Lisboa", zone: "isla", lat: -27.507, lng: -48.521, time: "~35 min",
+    desc: "Pueblo colonial sobre la bahía norte, famoso por sus atardeceres y restaurantes de ostras.",
+    pros: ["Atardeceres sobre el mar", "Calles empedradas con encanto", "Cerca de Jurerê"],
+    cons: ["Agua de bahía, no ideal para nadar", "Poca movida de noche"],
+    photo: { src: WM + "1/1d/Praia_Santo_Ant%C3%B4nio_de_Lisboa_2005-12-29.jpg/960px-Praia_Santo_Ant%C3%B4nio_de_Lisboa_2005-12-29.jpg", page: "https://commons.wikimedia.org/wiki/File:Praia_Santo_Ant%C3%B4nio_de_Lisboa_2005-12-29.jpg", by: "", lic: "CC BY 2.5" } },
+  { id: "jurere", name: "Jurerê Internacional", zone: "isla", lat: -27.437, lng: -48.497, time: "~45 min",
+    desc: "Barrio de lujo con mar calmo y beach clubs.",
+    pros: ["Mar tranquilo y limpio", "Infraestructura y seguridad", "Beach clubs y fiestas"],
+    cons: ["Caro", "Ambiente de ostentación", "Lejos del sur de la isla (1 h con tránsito)"],
+    photo: { src: WM + "9/9c/Jurer%C3%AA_Internacional_panorama.jpg/960px-Jurer%C3%AA_Internacional_panorama.jpg", page: "https://commons.wikimedia.org/wiki/File:Jurer%C3%AA_Internacional_panorama.jpg", by: "Rafael Ghidini", lic: "CC BY-SA 4.0" } },
+  { id: "guarda", name: "Guarda do Embaú", zone: "sur", lat: -27.904, lng: -48.587, time: "~50 min",
+    desc: "Pueblo hippie en área protegida: se cruza el río Da Madre para llegar a una playa entre morros.",
+    pros: ["Paisaje espectacular", "Surf y buena onda", "Pueblo sin edificios"],
+    cons: ["Muy lleno en enero", "Alojamiento sencillo", "Hay que cruzar el río (en bote o a pie según la marea)"],
+    photo: { src: WM + "4/46/Guarda_do_Emba%C3%BA%2C_Santa_Catarina%2C_Brasil_%283591497314%29.jpg/960px-Guarda_do_Emba%C3%BA%2C_Santa_Catarina%2C_Brasil_%283591497314%29.jpg", page: "https://commons.wikimedia.org/wiki/File:Guarda_do_Emba%C3%BA,_Santa_Catarina,_Brasil_(3591497314).jpg", by: "Rodrigo Soldon", lic: "CC BY 2.0" } },
+  { id: "silveira", name: "Praia do Silveira (Garopaba)", zone: "sur", lat: -28.036, lng: -48.603, time: "~1h15",
+    desc: "Bahía turquesa entre morros verdes, a 5 min del centro de Garopaba; clásica del surf.",
+    pros: ["Una de las playas más lindas de Santa Catarina", "Cerca de los restaurantes de Garopaba", "Senderos y miradores"],
+    cons: ["Olas fuertes", "Acceso empinado y congestionado"],
+    photo: { src: WM + "5/56/Praia_da_Silveira_-_Garopaba_-_SC_-_panoramio.jpg/960px-Praia_da_Silveira_-_Garopaba_-_SC_-_panoramio.jpg", page: "https://commons.wikimedia.org/wiki/File:Praia_da_Silveira_-_Garopaba_-_SC_-_panoramio.jpg", by: "Antônio João", lic: "CC BY-SA 3.0" } },
+  { id: "ferrugem", name: "Praia da Ferrugem", zone: "sur", lat: -28.071, lng: -48.628, time: "~1h20",
+    desc: "Playa de surf con la movida nocturna más intensa de la zona.",
+    pros: ["Fiestas y bares", "Playa amplia y linda", "Cerca de Garopaba y Rosa"],
+    cons: ["Ruidosa y muy llena", "Precios altos en enero", "Poco romántica si buscan calma"],
+    photo: { src: WM + "3/35/Praia_da_Ferrugem_-Garopaba-SC_-_panoramio.jpg/960px-Praia_da_Ferrugem_-Garopaba-SC_-_panoramio.jpg", page: "https://commons.wikimedia.org/wiki/File:Praia_da_Ferrugem_-Garopaba-SC_-_panoramio.jpg", by: "Antônio João", lic: "CC BY-SA 3.0" } },
+  { id: "rosa", name: "Praia do Rosa", zone: "sur", lat: -28.127, lng: -48.643, time: "~1h30", priced: "rosa",
+    desc: "Ensenada protegida entre morros, con posadas boutique y restaurantes; la opción más romántica del sur.",
+    pros: ["Posadas boutique y buena gastronomía", "Ensenada linda y protegida", "Senderos a playas vecinas (Vermelha, Ouvidor)"],
+    cons: ["Lejos del aeropuerto", "Muchas casas en el morro, lejos de la arena", "Caro en enero"],
+    photo: { src: "https://upload.wikimedia.org/wikipedia/commons/2/28/Praia_do_Rosa_%284%29.jpg", page: "https://commons.wikimedia.org/wiki/File:Praia_do_Rosa_(4).jpg", by: "AndreaSimone", lic: "CC BY-SA 4.0" } },
+  { id: "ibiraquera", name: "Ibiraquera y Praia do Luz", zone: "sur", lat: -28.150, lng: -48.650, time: "~1h40",
+    desc: "Laguna para kite y stand-up junto a playas casi vacías, al sur de Rosa.",
+    pros: ["Muy tranquilo", "Laguna de agua calma", "Más barato que Rosa"],
+    cons: ["Pocos servicios", "Necesitan auto", "Viento fuerte algunos días"],
+    photo: { src: "https://upload.wikimedia.org/wikipedia/commons/9/9e/Praia_do_Luz_e_Barra_de_Ibiraquera.jpg", page: "https://commons.wikimedia.org/wiki/File:Praia_do_Luz_e_Barra_de_Ibiraquera.jpg", by: "AndreaSimone", lic: "CC BY-SA 4.0" } },
+  { id: "farol", name: "Farol de Santa Marta (Laguna)", zone: "sur", lat: -28.604, lng: -48.813, time: "~2h15",
+    desc: "Faro histórico sobre una punta con tres playas, dunas y una aldea de pescadores.",
+    pros: ["Paisaje único y salvaje", "Muy poco turismo", "En Laguna, los delfines pescan junto a los pescadores"],
+    cons: ["Lejos (más de 2 h)", "Alojamiento rústico", "Calles de tierra y pocos servicios"],
+    photo: { src: WM + "2/20/Santa_Marta_Lighthouse_in_Laguna_-_SanTa_Catarina_-_Brazil.jpg/960px-Santa_Marta_Lighthouse_in_Laguna_-_SanTa_Catarina_-_Brazil.jpg", page: "https://commons.wikimedia.org/wiki/File:Santa_Marta_Lighthouse_in_Laguna_-_SanTa_Catarina_-_Brazil.jpg", by: "Joel Colman", lic: "CC BY-SA 3.0" } },
+  { id: "celsoramos", name: "Governador Celso Ramos", zone: "norte", lat: -27.343, lng: -48.550, time: "~1h",
+    desc: "Bahías chicas y calmas (Palmas, Caravelas) en una península poco conocida.",
+    pros: ["Agua calma, ideal para nadar", "Poco turismo", "Precios moderados"],
+    cons: ["Pocos restaurantes", "Necesitan auto", "Infraestructura mínima en algunas playas"],
+    photo: { src: WM + "c/c6/GOVERNADOR_CELSO_RAMOS_%28Praia_de_Palmas%29%2C_Santa_Catarina%2C_Brasil_by_Maria_de_Lourdes_Dalcomuni_%28Ude%29_-_panoramio.jpg/960px-GOVERNADOR_CELSO_RAMOS_%28Praia_de_Palmas%29%2C_Santa_Catarina%2C_Brasil_by_Maria_de_Lourdes_Dalcomuni_%28Ude%29_-_panoramio.jpg", page: "https://commons.wikimedia.org/wiki/File:GOVERNADOR_CELSO_RAMOS_(Praia_de_Palmas),_Santa_Catarina,_Brasil_by_Maria_de_Lourdes_Dalcomuni_(Ude)_-_panoramio.jpg", by: "Nivaldo Cit filho", lic: "CC BY-SA 3.0" } },
+  { id: "bombinhas", name: "Bombinhas", zone: "norte", lat: -27.138, lng: -48.514, time: "~1h15", priced: "bombinhas",
+    desc: "Península con muchas playas de agua clara; la mejor zona de snorkel y buceo de Santa Catarina.",
+    pros: ["Agua clara, ideal para snorkel", "Muchas playas distintas en pocos km", "Buena oferta de alojamiento"],
+    cons: ["Tasa ambiental para entrar con auto", "Tránsito y mucha gente en enero", "Más pueblo turístico que aldea"],
+    photo: { src: WM + "e/e2/Canto_Grande_Mariscal_Bombinhas.jpg/960px-Canto_Grande_Mariscal_Bombinhas.jpg", page: "https://commons.wikimedia.org/wiki/File:Canto_Grande_Mariscal_Bombinhas.jpg", by: "Andreia Reis", lic: "CC BY 2.0" } },
+  { id: "portobelo", name: "Porto Belo", zone: "norte", lat: -27.157, lng: -48.553, time: "~1h05",
+    desc: "Bahía calma frente a una isla con playas y senderos; base más económica al lado de Bombinhas.",
+    pros: ["Mar muy calmo", "Excursión a la Ilha de Porto Belo", "Cerca de Bombinhas"],
+    cons: ["Los cruceros llenan la isla algunos días", "Centro sin mucho encanto"],
+    photo: { src: WM + "2/26/Porto_Belo_%285419095364%29.jpg/960px-Porto_Belo_%285419095364%29.jpg", page: "https://commons.wikimedia.org/wiki/File:Porto_Belo_(5419095364).jpg", by: "Andreia Reis", lic: "CC BY 2.0" } },
+  { id: "camboriu", name: "Balneário Camboriú", zone: "norte", lat: -26.992, lng: -48.635, time: "~1h15",
+    desc: "Ciudad de rascacielos frente al mar, con mucha vida nocturna y teleférico a la playa de Laranjeiras.",
+    pros: ["Mucha vida nocturna y gastronomía", "Playas vecinas lindas (Laranjeiras, Taquaras)", "Todo a pie"],
+    cons: ["Urbano y muy lleno", "Los edificios dan sombra a la playa a la tarde", "Poco romántico"],
+    photo: { src: WM + "a/a4/Orla_da_Praia_Central%2C_Balne%C3%A1rio_Cambori%C3%BA_SC.JPG/960px-Orla_da_Praia_Central%2C_Balne%C3%A1rio_Cambori%C3%BA_SC.JPG", page: "https://commons.wikimedia.org/wiki/File:Orla_da_Praia_Central,_Balne%C3%A1rio_Cambori%C3%BA_SC.JPG", by: "HVL", lic: "CC BY 4.0" } },
+];
+const BRAZIL_BOUNDS = [[-35.5, -59], [-1.5, -31.5]];
+const FLN_BOUNDS = [[-28.70, -48.95], [-26.95, -48.35]];
+const flnLayer = L.layerGroup();
+state.tab = "compare";
+state.flnZones = new Set(["isla", "sur", "norte"]);
+state.flnSel = null;
+
+function drawFln() {
+  const g = GATEWAYS.FLN;
+  document.getElementById("flnHead").innerHTML =
+    `Todas estas opciones usan el mismo vuelo: ida y vuelta Buenos Aires ↔ Florianópolis desde <b>${usd(g.early.price)}</b> p/p (${fmtRange(g.early.d1, g.early.d2)}) o <b>${usd(g.late.price)}</b> p/p (${fmtRange(g.late.d1, g.late.d2)}), JetSMART directo de 2 h.`;
+  const shown = FLN_OPTIONS.filter((o) => state.flnZones.has(o.zone));
+  flnLayer.clearLayers();
+  L.marker([GATEWAYS.FLN.lat, GATEWAYS.FLN.lng], { icon: L.divIcon({ className: "", html: `<span class="plane">✈ FLN</span>` }), zIndexOffset: 500 })
+    .bindPopup("<b>Aeropuerto de Florianópolis (FLN)</b>").addTo(flnLayer);
+  document.getElementById("flnList").innerHTML = shown.map((o) => {
+    const n = FLN_OPTIONS.indexOf(o) + 1;
+    const p = o.priced && PRICED.find((x) => x.id === o.priced);
+    const best = p && Math.min(cost(p, "early").total, cost(p, "late").total);
+    const credit = `Foto: <a href="${o.photo.page}" target="_blank" rel="noopener">${o.photo.by || "Wikimedia Commons"}</a> · ${o.photo.lic}`;
+    return `<article class="fcard ${state.flnSel === o.id ? "sel" : ""}" id="fln-${o.id}" data-id="${o.id}">
+      <div class="ph"><img src="${o.photo.src}" alt="${o.name}" loading="lazy"><span class="fnum ${o.zone}">${n}</span></div>
+      <div class="fbody">
+        <h3>${o.name}<span class="ztag ${o.zone}">${ZONES[o.zone]}</span></h3>
+        <div class="meta">⏱ ${o.time} desde el aeropuerto</div>
+        ${best ? `<span class="quoted">Cotizado en Comparativo: desde ${usd(best)} para 2</span>` : ""}
+        <p>${o.desc}</p>
+        <div class="pc"><ul class="pros">${o.pros.map((x) => `<li>${x}</li>`).join("")}</ul><ul class="cons">${o.cons.map((x) => `<li>${x}</li>`).join("")}</ul></div>
+        <div class="credit">${credit}</div>
+      </div>
+    </article>`;
+  }).join("") || `<div class="note">Elegí al menos una zona.</div>`;
+  document.querySelectorAll("#flnList .fcard").forEach((c) => c.addEventListener("click", (e) => {
+    if (e.target.closest("a")) return;
+    selectFln(c.dataset.id, true);
+  }));
+  for (const o of shown) {
+    const n = FLN_OPTIONS.indexOf(o) + 1;
+    L.marker([o.lat, o.lng], { icon: L.divIcon({ className: "", html: `<span class="fnum ${o.zone} ${state.flnSel === o.id ? "sel" : ""}">${n}</span>` }), zIndexOffset: state.flnSel === o.id ? 1000 : 0 })
+      .bindTooltip(`${n}. ${o.name} · ${o.time}`, { direction: "top", offset: [0, -12] })
+      .on("click", () => selectFln(o.id, false))
+      .addTo(flnLayer);
+  }
+}
+
+function selectFln(id, fly) {
+  state.flnSel = id;
+  drawFln();
+  const o = FLN_OPTIONS.find((x) => x.id === id);
+  if (fly && o) map.flyTo([o.lat, o.lng], 11, { duration: 0.8 });
+  document.getElementById(`fln-${id}`)?.scrollIntoView({ behavior: "smooth", block: isMobile() ? "start" : "nearest" });
+}
+
+function setTab(tab) {
+  state.tab = tab;
+  document.querySelectorAll("#tabs button").forEach((b) => b.classList.toggle("on", b.dataset.tab === tab));
+  document.getElementById("tab-compare").hidden = tab !== "compare";
+  document.getElementById("tab-fln").hidden = tab !== "fln";
+  if (tab === "fln") {
+    Object.values(layers).forEach((l) => l.clearLayers());
+    legend.remove();
+    flnLayer.addTo(map);
+    render();
+    map.fitBounds(FLN_BOUNDS, { padding: [20, 20] });
+  } else {
+    flnLayer.remove();
+    legend.addTo(map);
+    render();
+    map.fitBounds(BRAZIL_BOUNDS, { padding: [10, 10] });
+  }
+}
+
+document.querySelectorAll("#tabs button").forEach((b) => b.addEventListener("click", () => setTab(b.dataset.tab)));
+document.querySelectorAll("#tab-fln input[data-zone]").forEach((i) => i.addEventListener("change", () => {
+  if (i.checked) state.flnZones.add(i.dataset.zone); else state.flnZones.delete(i.dataset.zone);
+  drawFln();
+}));
 
 document.querySelectorAll("#winSeg button").forEach((b) => b.addEventListener("click", () => {
   state.win = b.dataset.win;
