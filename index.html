@@ -102,9 +102,11 @@
     #rank td { padding: 10px 6px; }
     .pin { font-size: 11px; padding: 2px 6px; }
     .legend { font-size: 11px; max-width: 210px; }
-    #detail { scroll-margin-top: calc(42svh + 8px); }
     .pc { grid-template-columns: 1fr; }
-    .fcard { scroll-margin-top: calc(42svh + 8px); }
+    .tabs { position: sticky; top: 42vh; top: 42svh; z-index: 4; background: var(--panel); margin: 6px -14px 12px; padding: 0 14px; }
+    .tabs button { flex: 1; padding: 12px 8px; }
+    #detail, .fcard { scroll-margin-top: calc(42svh + 56px); }
+    .fnum { width: 22px; height: 22px; font-size: 11px; }
   }
 </style>
 </head>
@@ -571,7 +573,7 @@ function drawFln() {
     const best = p && Math.min(cost(p, "early").total, cost(p, "late").total);
     const credit = `Foto: <a href="${o.photo.page}" target="_blank" rel="noopener">${o.photo.by || "Wikimedia Commons"}</a> · ${o.photo.lic}`;
     return `<article class="fcard ${state.flnSel === o.id ? "sel" : ""}" id="fln-${o.id}" data-id="${o.id}">
-      <div class="ph"><img src="${o.photo.src}" alt="${o.name}" loading="lazy"><span class="fnum ${o.zone}">${n}</span></div>
+      <div class="ph"><img src="${o.photo.src}"${o.photo.src.includes("/960px-") ? ` srcset="${o.photo.src.replace("/960px-", "/500px-")} 500w, ${o.photo.src} 960w" sizes="(max-width: 900px) 100vw, 420px"` : ""} alt="${o.name}" loading="lazy" decoding="async"><span class="fnum ${o.zone}">${n}</span></div>
       <div class="fbody">
         <h3>${o.name}<span class="ztag ${o.zone}">${ZONES[o.zone]}</span></h3>
         <div class="meta">⏱ ${o.time} desde el aeropuerto</div>
@@ -606,6 +608,7 @@ function selectFln(id, fly) {
 function setTab(tab) {
   state.tab = tab;
   document.querySelectorAll("#tabs button").forEach((b) => b.classList.toggle("on", b.dataset.tab === tab));
+  if (isMobile()) window.scrollTo({ top: 0, behavior: "smooth" });
   document.getElementById("tab-compare").hidden = tab !== "compare";
   document.getElementById("tab-fln").hidden = tab !== "fln";
   if (tab === "fln") {
