@@ -1,0 +1,417 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f766e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Brasil 2027">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏖️</text></svg>">
+<title>Escapada de playa en Brasil — enero 2027</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+<style>
+  :root {
+    --bg: #f6f4ef; --panel: #ffffff; --ink: #1d2433; --muted: #6b7280; --line: #e5e1d8;
+    --green: #2e9e5b; --amber: #d99a00; --red: #d64545; --south: #3b6fd8; --ne: #e07a1f; --accent: #0f766e;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; font: 14px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color: var(--ink); background: var(--bg); }
+  .app { display: grid; grid-template-columns: 450px 1fr; height: 100vh; }
+  aside { overflow-y: auto; padding: 16px 18px 24px; background: var(--panel); border-right: 1px solid var(--line); }
+  #map { height: 100%; }
+  h1 { font-size: 19px; margin: 0 0 2px; }
+  .sub { color: var(--muted); font-size: 12.5px; margin-bottom: 12px; }
+  .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px; }
+  .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+  .seg button { border: 0; background: #fff; padding: 7px 11px; cursor: pointer; font: inherit; color: var(--ink); }
+  .seg button.on { background: var(--accent); color: #fff; }
+  label.chk { display: inline-flex; gap: 5px; align-items: center; font-size: 13px; color: var(--muted); cursor: pointer; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { padding: 6px 6px; border-bottom: 1px solid var(--line); text-align: right; white-space: nowrap; }
+  #rankTable th:nth-child(2), #rankTable td:nth-child(2) { text-align: left; white-space: normal; }
+  th { font-size: 11.5px; text-transform: uppercase; letter-spacing: .03em; color: var(--muted); font-weight: 600; }
+  #rank tr { cursor: pointer; }
+  #rank tr:hover { background: #f3f7f6; }
+  #rank tr.sel { background: #e6f2f0; }
+  .dates { display: block; font-size: 11.5px; color: var(--muted); }
+  .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; vertical-align: middle; }
+  .tag { display: inline-block; font-size: 11px; padding: 1px 7px; border-radius: 10px; margin-left: 4px; vertical-align: middle; }
+  .tag.south { background: #e6eefc; color: var(--south); }
+  .tag.ne { background: #fdeedd; color: var(--ne); }
+  .card { margin-top: 14px; border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; }
+  .card h2 { font-size: 16px; margin: 0 0 4px; }
+  .kpis { display: grid; grid-template-columns: 1fr 2fr; gap: 8px; margin: 10px 0; }
+  .kpi { background: var(--bg); border-radius: 8px; padding: 8px; text-align: center; }
+  .kpi b { display: block; font-size: 17px; }
+  .kpi span { font-size: 11.5px; color: var(--muted); }
+  .rows div { display: flex; justify-content: space-between; gap: 10px; padding: 3px 0; border-bottom: 1px dashed var(--line); font-size: 13px; }
+  .rows div span:first-child { color: var(--muted); }
+  .note { font-size: 12.5px; color: var(--muted); margin-top: 8px; }
+  .weather { font-size: 12.5px; padding: 6px 8px; border-radius: 6px; margin-top: 8px; }
+  .weather.wet { background: #eaf0fb; color: #284f9e; }
+  .weather.dry { background: #fff4e5; color: #8a4b0b; }
+  .grid { margin-top: 8px; font-size: 12px; overflow-x: auto; }
+  .grid table { font-size: 12px; }
+  .grid td, .grid th { padding: 3px 4px; text-align: center; }
+  .grid td.best { background: #e6f2f0; font-weight: 700; color: var(--accent); }
+  ul.alts { margin: 6px 0 0; padding-left: 18px; font-size: 13px; }
+  ul.alts li { margin: 2px 0; }
+  a { color: var(--accent); }
+  .legend { background: #fff; padding: 8px 10px; border-radius: 8px; box-shadow: 0 1px 4px rgba(0,0,0,.2); font-size: 12px; line-height: 1.6; max-width: 260px; }
+  .legend summary { cursor: pointer; font-weight: 700; }
+  .pin { color: #fff; font-weight: 700; font-size: 12px; padding: 3px 7px; border-radius: 12px; border: 2px solid #fff; box-shadow: 0 1px 4px rgba(0,0,0,.35); white-space: nowrap; transform: translate(-50%, -50%); display: inline-block; }
+  .pin.sel { outline: 3px solid var(--ink); }
+  .plane { font-size: 13px; background: #1d2433; color: #fff; border-radius: 6px; padding: 1px 5px; white-space: nowrap; transform: translate(-50%, -50%); display: inline-block; box-shadow: 0 1px 3px rgba(0,0,0,.3); }
+  .foot { font-size: 11.5px; color: var(--muted); margin-top: 16px; line-height: 1.5; }
+  @media (max-width: 900px) {
+    html, body { height: auto; }
+    .app { display: flex; flex-direction: column; height: auto; }
+    #map { order: -1; position: sticky; top: 0; height: 42vh; height: 42svh; z-index: 5; border-bottom: 1px solid var(--line); }
+    aside { border-right: 0; overflow: visible; padding: 14px 14px calc(32px + env(safe-area-inset-bottom)); }
+    h1 { font-size: 17px; }
+    .seg { display: flex; width: 100%; }
+    .seg button { flex: 1; padding: 10px 6px; font-size: 13px; }
+    label.chk { padding: 6px 4px; font-size: 14px; }
+    label.chk input { width: 18px; height: 18px; }
+    #rank td { padding: 10px 6px; }
+    .pin { font-size: 11px; padding: 2px 6px; }
+    .legend { font-size: 11px; max-width: 210px; }
+    #detail { scroll-margin-top: calc(42svh + 8px); }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside>
+    <h1>🇧🇷 Semana de playa en pareja — enero 2027</h1>
+    <div class="sub">Desde Buenos Aires · 7 noches · 2 personas · vuelos ida y vuelta · fechas elegidas por el pasaje más barato · precios vistos el 2/12/2026 (USD)</div>
+
+    <div class="controls">
+      <div class="seg" id="winSeg">
+        <button data-win="early" class="on">Principios de enero (3–14)</button>
+        <button data-win="late">Fines de enero (23 ene–4 feb)</button>
+      </div>
+    </div>
+    <div class="controls">
+      <label class="chk"><input type="checkbox" id="fSouth" checked> Sur</label>
+      <label class="chk"><input type="checkbox" id="fNE" checked> Nordeste</label>
+      <label class="chk"><input type="checkbox" id="fOthers" checked> Otras playas</label>
+    </div>
+
+    <table id="rankTable">
+      <thead><tr><th>#</th><th>Destino · fechas</th><th>Por persona</th><th>Total para 2</th></tr></thead>
+      <tbody id="rank"></tbody>
+    </table>
+
+    <div id="detail"></div>
+
+    <div class="foot">
+      <b>Cómo se calculan los costos.</b> Para cada aeropuerto se revisaron las 11 salidas posibles de 7 noches dentro de la ventana (3–7 ene y 23–28 ene) y se eligió la ida y vuelta más barata. Por persona = ese vuelo + la mitad del Airbnb para esas mismas fechas. Noronha suma ~US$ 204,50 por persona de tasas de la isla (TPA + parque nacional). Total = 2 × por persona.
+      No incluye: traslados del aeropuerto al pueblo, ni una noche cerca del aeropuerto para vuelos de madrugada. Algunas de las tarifas más baratas tienen escalas muy largas: el detalle de cada destino muestra la alternativa más rápida. Pronóstico climático: boletines de El Niño de INMET/MetSul, noviembre 2026.
+    </div>
+  </aside>
+  <div id="map"></div>
+</div>
+
+<script>
+const GF = (to, d1, d2) =>
+  `https://www.google.com/travel/flights?q=${encodeURIComponent(`Flights from Buenos Aires to ${to} on ${d1} returning ${d2}`)}&curr=USD&hl=es-419`;
+const MESES = ["ene", "feb"];
+const fmtDate = (iso) => { const [, m, d] = iso.split("-"); return `${+d} ${MESES[+m - 1]}`; };
+const fmtRange = (a, b) => `${fmtDate(a)} – ${fmtDate(b)}`;
+const WINDOWS = { early: "Principios de enero", late: "Fines de enero" };
+const BUE = { name: "Buenos Aires (EZE/AEP)", lat: -34.70, lng: -58.45 };
+const REGION = { South: "Sur", Northeast: "Nordeste" };
+
+// Cheapest round trip per gateway for each 7-night window, plus the full scan by departure date.
+const GATEWAYS = {
+  FLN: { name: "Florianópolis", lat: -27.670, lng: -48.553, q: "FLN",
+    early: { d1: "2027-01-07", d2: "2027-01-14", price: 294, desc: "JetSMART directo, 2 h" },
+    late:  { d1: "2027-01-25", d2: "2027-02-01", price: 288, desc: "JetSMART directo, 2 h (mismo precio saliendo 26, 27 o 28 ene)" },
+    grid: { "01-03": 371, "01-04": 386, "01-05": 355, "01-06": 355, "01-07": 294, "01-23": 332, "01-24": 329, "01-25": 288, "01-26": 288, "01-27": 288, "01-28": 288 } },
+  CWB: { name: "Curitiba", lat: -25.528, lng: -49.176, q: "CWB",
+    early: { d1: "2027-01-06", d2: "2027-01-13", price: 579, desc: "LATAM, 1 escala, 13 h (US$ 709 en 8 h 20)" },
+    late:  { d1: "2027-01-26", d2: "2027-02-02", price: 596, desc: "LATAM, 1 escala, 13 h 10 (US$ 681 en 9 h)" },
+    grid: { "01-03": 845, "01-04": 792, "01-05": 743, "01-06": 579, "01-07": 747, "01-23": 736, "01-24": 705, "01-25": 634, "01-26": 596, "01-27": 617, "01-28": 638 } },
+  SSA: { name: "Salvador", lat: -12.909, lng: -38.323, q: "SSA",
+    early: { d1: "2027-01-06", d2: "2027-01-13", price: 742, desc: "Turkish/LATAM, 1 escala, 10 h 30" },
+    late:  { d1: "2027-01-26", d2: "2027-02-02", price: 692, desc: "LATAM, 1 escala, 14 h 20 (US$ 710 en 7 h 20)" },
+    grid: { "01-03": 1004, "01-04": 870, "01-05": 902, "01-06": 742, "01-07": 857, "01-23": 821, "01-24": 776, "01-25": 745, "01-26": 692, "01-27": 740, "01-28": 772 } },
+  NAT: { name: "Natal", lat: -5.768, lng: -35.376, q: "NAT",
+    early: { d1: "2027-01-06", d2: "2027-01-13", price: 881, desc: "Turkish/LATAM, 1 escala, 27 h (US$ 987 en 19 h 35)" },
+    late:  { d1: "2027-01-27", d2: "2027-02-03", price: 818, desc: "LATAM, 1 escala, 17 h 15" },
+    grid: { "01-03": 1029, "01-04": 964, "01-05": 1007, "01-06": 881, "01-07": 892, "01-23": 908, "01-24": 924, "01-25": 909, "01-26": 822, "01-27": 818, "01-28": 865 } },
+  FOR: { name: "Fortaleza", lat: -3.776, lng: -38.533, q: "Fortaleza",
+    early: { d1: "2027-01-06", d2: "2027-01-13", price: 854, desc: "Turkish/LATAM, 1 escala, 26 h 50 (US$ 918 en 10 h 30)" },
+    late:  { d1: "2027-01-26", d2: "2027-02-02", price: 781, desc: "LATAM, 1 escala, 12 h 45" },
+    grid: { "01-03": 1058, "01-04": 1022, "01-05": 927, "01-06": 854, "01-07": 891, "01-23": 977, "01-24": 842, "01-25": 805, "01-26": 781, "01-27": 796, "01-28": 832 } },
+  JJD: { name: "Jericoacoara (Cruz)", lat: -2.907, lng: -40.358, q: "JJD",
+    early: { d1: "2027-01-07", d2: "2027-01-14", price: 1199, desc: "LATAM, 3 escalas" },
+    late:  { d1: "2027-01-28", d2: "2027-02-04", price: 898, desc: "LATAM, 1 escala, 12 h 15" },
+    grid: { "01-03": 1579, "01-04": 1583, "01-05": 1362, "01-06": 1332, "01-07": 1199, "01-23": 1177, "01-24": 1135, "01-25": 1124, "01-26": 1052, "01-27": 1196, "01-28": 898 } },
+  MCZ: { name: "Maceió", lat: -9.511, lng: -35.792, q: "MCZ",
+    early: { d1: "2027-01-05", d2: "2027-01-12", price: 954, desc: "Gol, 2 escalas, 17 h 20" },
+    late:  { d1: "2027-01-27", d2: "2027-02-03", price: 794, desc: "LATAM, 1 escala, 14 h 30 (US$ 825 en 11 h)" },
+    grid: { "01-03": 1145, "01-04": 966, "01-05": 954, "01-06": 987, "01-07": 1051, "01-23": 987, "01-24": 983, "01-25": 881, "01-26": 825, "01-27": 794, "01-28": 825 } },
+  FEN: { name: "Fernando de Noronha", lat: -3.855, lng: -32.423, q: "FEN",
+    early: { d1: "2027-01-07", d2: "2027-01-14", price: 1052, desc: "LATAM, 1 escala, 13 h 50" },
+    late:  { d1: "2027-01-28", d2: "2027-02-04", price: 995, desc: "Gol, 2 escalas, 9 h 35" },
+    grid: { "01-03": 1282, "01-04": 1740, "01-05": 1302, "01-06": 1561, "01-07": 1052, "01-23": 1365, "01-24": 1278, "01-25": null, "01-26": 1160, "01-27": 1508, "01-28": 995 } },
+};
+
+const AIR = (id, g, win) => `https://www.airbnb.com.ar/rooms/${id}?check_in=${GATEWAYS[g][win].d1}&check_out=${GATEWAYS[g][win].d2}&adults=2&currency=USD`;
+
+const PRICED = [
+  { id: "bombinhas", name: "Bombinhas", state: "SC", region: "South", gw: "FLN", lat: -27.138, lng: -48.514,
+    transfer: "~1h15 en auto desde FLN (micro a Itapema + tramo local)", vibe: "Bahías tranquilas de agua clara; snorkel",
+    stays: {
+      early: { t: "Cabañas para parejas con pileta (Centro)", id: "47401829", price: 660, r: "5,0 (18)", d: "~10 min caminando a Quatro Ilhas" },
+      late:  { t: "Estudio para dos 01 (Canto Grande)", id: "1282107995997807647", price: 497, r: "5,0 (22)", d: "a pasos de la playa de Canto Grande" } } },
+  { id: "rosa", name: "Praia do Rosa", state: "SC", region: "South", gw: "FLN", lat: -28.127, lng: -48.643,
+    transfer: "~1h30–2h en shuttle desde FLN (US$ 22–64 p/p)", vibe: "Ensenada con morros, posadas boutique; lo más romántico del sur",
+    stays: {
+      early: { t: "Villa Chodon Cabaña 03", id: "54118073", price: 612, r: "4,97 (30)", d: "600 m / 10 min a Rosa Norte" },
+      late:  { t: "Cabaña 3 con vista al mar (loft)", id: "587468994230654513", price: 645, r: "4,94 (17)", d: "5–10 min caminando a la playa" } } },
+  { id: "ilhadomel", name: "Ilha do Mel", state: "PR", region: "South", gw: "CWB", lat: -25.560, lng: -48.318,
+    transfer: "Micro CWB → Pontal do Sul ~2h25 (R$ 65) + lancha (R$ 49 ida y vuelta)", vibe: "Isla sin autos, faro, senderos",
+    stays: {
+      early: { t: "Casa de playa en Encantadas", id: "34717278", price: 586, r: "4,91 (111)", d: "junto al muelle y la playa de Encantadas" },
+      late:  { t: "Kitinete Leocádio (Encantadas)", id: "42074253", price: 460, r: "4,91 (93)", d: "a 70 m de la playa" } } },
+  { id: "boipeba", name: "Boipeba", state: "BA", region: "Northeast", gw: "SSA", lat: -13.567, lng: -38.931,
+    transfer: "4–5h en ferry + micro + lancha (~R$ 110 p/p por tramo) o ~30 min en avioneta (R$ 600–800 p/p)", vibe: "Isla sin autos; playa de Moreré",
+    stays: {
+      early: { t: "Suite Caminho da Praia (Moreré)", id: "1321600195294482251", price: 564, r: "5,0 (15)", d: "5 min a la playa de Moreré" },
+      late:  { t: "_LOFt. (centro de Boipeba)", id: "11593456", price: 286, r: "4,87 (257)", d: "8 min caminando a la playa" } } },
+  { id: "pipa", name: "Pipa", state: "RN", region: "Northeast", gw: "NAT", lat: -6.229, lng: -35.047,
+    transfer: "~1h30 por ruta desde NAT", vibe: "Acantilados, delfines, la mejor gastronomía",
+    stays: {
+      early: { t: "Suite con cocina en el centro de Pipa", id: "10617003", price: 411, r: "4,88 (118)", d: "a pocos metros de la playa de Pipa" },
+      late:  { t: "Suite privada con balcón", id: "724421", price: 451, r: "4,98 (165)", d: "Baía dos Golfinhos enfrente" } } },
+  { id: "jeri", name: "Jericoacoara", state: "CE", region: "Northeast", gw: "FOR", lat: -2.795, lng: -40.513,
+    transfer: "Traslado de 4–5h desde Fortaleza. Volar directo a JJD (30–40 min de Jeri) cuesta US$ 898 p/p del 28 ene al 4 feb", vibe: "Dunas, lagunas, atardeceres",
+    stays: {
+      early: { t: "Departamento completo y privado", id: "26868440", price: 271, r: "4,87 (45)", d: "~10 min caminando a la playa principal" },
+      late:  { t: "Casa Caboré – Amazon Loft", id: "14352998", price: 434, r: "4,88 (94)", d: "a 100 m de la playa Malhada" } } },
+  { id: "milagres", name: "São Miguel dos Milagres", state: "AL", region: "Northeast", gw: "MCZ", lat: -9.265, lng: -35.370,
+    transfer: "~1h45 por ruta desde MCZ", vibe: "Piscinas naturales, muy tranquilo, posadas boutique",
+    stays: {
+      early: { t: "Casa Rústica Suite II", id: "18413580", price: 410, r: "5,0 (22)", d: "a 200 m de la playa" },
+      late:  { t: "Suite Jardim dos Milagres", id: "1019839747817922163", price: 456, r: "5,0 (20)", d: "~5 min caminando a la playa" } } },
+  { id: "noronha", name: "Fernando de Noronha", state: "PE", region: "Northeast", gw: "FEN", lat: -3.840, lng: -32.411, fees: 409,
+    transfer: "Isla; el aeropuerto está a 5–10 min de todo", vibe: "El mejor snorkel y buceo de Brasil; un gustito",
+    stays: {
+      early: { t: "Sea Paradise (suite en B&B)", id: "52384599", price: 1089, r: "4,99 (195)", d: "850 m a Sueste; no hubo nada bien puntuado a ≤10 min" },
+      late:  { t: "Água Viva Guesthouse (suite)", id: "46713625", price: 658, r: "5,0 (13)", d: "~10 min caminando a Conceição" } } },
+];
+
+const OTHERS = [
+  ["Guarda do Embaú", "FLN", -27.904, -48.587, "~50 min", "Se cruza un río para llegar a la playa; surfistas"],
+  ["Garopaba / Ferrugem", "FLN", -28.040, -48.620, "~1h15", "Pueblo más grande; Ferrugem tiene vida nocturna"],
+  ["Lagoinha do Leste / Pântano do Sul", "FLN", -27.776, -48.487, "~40 min + caminata", "Playa salvaje, restaurantes de pescado"],
+  ["Santo Antônio de Lisboa", "FLN", -27.507, -48.521, "~30 min", "Pueblo colonial, ostras, atardeceres"],
+  ["Governador Celso Ramos", "FLN", -27.315, -48.559, "~1h", "Bahías tranquilas (Palmas, Caravelas)"],
+  ["Superagui", "CWB", -25.465, -48.240, "Micro + lancha ~3h", "Muy remoto; delfines, playas vacías"],
+  ["Guaratuba", "CWB", -25.883, -48.575, "~1h45", "Pueblo de playa común"],
+  ["Caiobá / Matinhos", "CWB", -25.817, -48.542, "~1h30", "Lleno de gente de Curitiba"],
+  ["Morro de São Paulo", "SSA", -13.378, -38.913, "~2h30 en catamarán", "Sin autos, más fiestero"],
+  ["Praia do Forte", "SSA", -12.579, -38.001, "~1h", "Tortugas marinas, piletas naturales"],
+  ["Imbassaí / Diogo", "SSA", -12.489, -37.962, "~1h15", "Río que desemboca en el mar; más tranquilo"],
+  ["Barra Grande (Maraú)", "SSA", -13.888, -38.960, "~4–5h", "Remoto; piscinas naturales de Taipu de Fora"],
+  ["Mangue Seco", "SSA", -11.460, -37.351, "~4h", "Dunas; muy remoto"],
+  ["Isla de Itaparica", "SSA", -12.888, -38.679, "~1h en ferry", "Tranquila, cerca de la ciudad"],
+  ["Salvador (Barra, Rio Vermelho)", "SSA", -13.010, -38.495, "~30–40 min", "Playas urbanas y cultura"],
+  ["Sibaúma / Barra de Cunhaú", "NAT", -6.300, -35.020, "~1h30–1h45", "Alternativa tranquila cerca de Pipa"],
+  ["São Miguel do Gostoso", "NAT", -5.123, -35.636, "~2h", "Ventoso, kitesurf, relajado"],
+  ["Genipabu", "NAT", -5.702, -35.214, "~45 min", "Buggies en las dunas, lagunas"],
+  ["Maracajaú", "NAT", -5.391, -35.315, "~1h", "Snorkel en arrecifes mar adentro"],
+  ["Baía Formosa", "NAT", -6.369, -35.004, "~2h", "Virgen; surf"],
+  ["Ponta Negra (Natal)", "NAT", -5.879, -35.169, "~40 min", "Playa urbana"],
+  ["Canoa Quebrada", "FOR", -4.527, -37.712, "~3h", "Acantilados rojos, bohemio"],
+  ["Cumbuco", "FOR", -3.627, -38.729, "~45 min", "Kitesurf, dunas"],
+  ["Taíba", "FOR", -3.513, -38.913, "~1h15", "Spot de kite más tranquilo"],
+  ["Flecheiras / Guajiru", "FOR", -3.221, -39.269, "~2h", "Pueblos de pescadores, piscinas naturales"],
+  ["Icaraí de Amontada / Moitas", "FOR", -3.016, -39.647, "~3h", "Lodges boutique de kite, remotos"],
+  ["Morro Branco / Praia das Fontes", "FOR", -4.159, -38.122, "~1h30", "Acantilados de arenas de colores"],
+  ["Preá", "JJD", -2.815, -40.422, "~30 min", "Pueblito de kite tranquilo al lado de Jeri"],
+  ["Guriú", "JJD", -2.865, -40.600, "~40 min", "Calmo, junto a la laguna"],
+  ["Tatajuba / Camocim", "JJD", -2.880, -40.800, "~1h30 con balsa", "Lagunas, rústico"],
+  ["Barra Grande (Piauí)", "JJD", -2.906, -41.416, "~3h", "Pueblo de kite en la Rota das Emoções"],
+  ["Patacho / Porto de Pedras", "MCZ", -9.205, -35.327, "~2h", "Aún más tranquilo; santuario de manatíes"],
+  ["Maragogi / Japaratinga", "MCZ", -9.012, -35.222, "~2h15", "Piscinas de arrecife mar adentro; turístico"],
+  ["Praia do Francês", "MCZ", -9.772, -35.838, "~30 min", "Protegida por arrecife, concurrida"],
+  ["Barra de São Miguel / Gunga", "MCZ", -9.837, -35.897, "~30–45 min", "Acantilados, cocoteros"],
+  ["Paripueira / Ipioca", "MCZ", -9.465, -35.552, "~45 min", "Piletas calmas cerca de la ciudad"],
+  ["Pajuçara / Ponta Verde (Maceió)", "MCZ", -9.666, -35.712, "~30 min", "Playas urbanas con piletas de arrecife"],
+  ["Baía do Sancho / Baía dos Porcos", "FEN", -3.854, -32.443, "Corto trayecto", "Bahías icónicas"],
+  ["Baía do Sueste", "FEN", -3.868, -32.423, "~5 min", "Snorkel con tortugas"],
+].map(([name, gw, lat, lng, transfer, vibe]) => ({ name, gw, lat, lng, transfer, vibe }));
+
+const WEATHER = {
+  South: { cls: "wet", text: "Pronóstico El Niño: más lluvia de lo normal y más tormentas (INMET/MetSul). Esperá días de lluvia." },
+  Northeast: { cls: "dry", text: "Pronóstico El Niño: más seco de lo normal en gran parte del Norte/Nordeste. Buenas chances de playa." },
+};
+
+function cost(p, win) {
+  const fl = GATEWAYS[p.gw][win];
+  const stay = p.stays[win].price;
+  const fees = p.fees || 0;
+  const perPerson = fl.price + stay / 2 + fees / 2;
+  return { flights: fl.price, d1: fl.d1, d2: fl.d2, stay, fees, perPerson, total: perPerson * 2 };
+}
+
+const usd = (n) => "US$ " + n.toLocaleString("es-AR", { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 });
+const color = (t) => (t <= 1500 ? "var(--green)" : t <= 2500 ? "var(--amber)" : "var(--red)");
+const isMobile = () => window.matchMedia("(max-width: 900px)").matches;
+
+// ---------- mapa ----------
+const map = L.map("map", { zoomSnap: 0.25 });
+const ESRI = "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas";
+L.tileLayer(`${ESRI}/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}`, {
+  attribution: "Mosaicos &copy; Esri &mdash; Esri, HERE, Garmin, &copy; colaboradores de OpenStreetMap",
+  maxZoom: 16,
+}).addTo(map);
+L.tileLayer(`${ESRI}/World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}`, { maxZoom: 16, zIndex: 2 }).addTo(map);
+map.fitBounds([[-35.5, -59], [-1.5, -31.5]], { padding: [10, 10] });
+
+const layers = { routes: L.layerGroup().addTo(map), gateways: L.layerGroup().addTo(map), others: L.layerGroup().addTo(map), priced: L.layerGroup().addTo(map) };
+
+const legend = L.control({ position: "bottomright" });
+legend.onAdd = () => {
+  const d = L.DomUtil.create("div", "legend");
+  L.DomEvent.disableClickPropagation(d);
+  d.innerHTML = `<details ${isMobile() ? "" : "open"}><summary>Leyenda</summary>
+    <b>Total para 2 (7 noches)</b><br>
+    <span class="dot" style="background:var(--green)"></span>≤ US$ 1.500
+    <span class="dot" style="background:var(--amber);margin-left:8px"></span>≤ US$ 2.500
+    <span class="dot" style="background:var(--red);margin-left:8px"></span>&gt; US$ 2.500<br>
+    <span class="plane">✈</span> aeropuerto de llegada<br>
+    <span class="dot" style="background:#94a3b8"></span>otras playas desde ese aeropuerto<br>
+    <span style="color:#3b6fd8">■</span> pronóstico más lluvioso (Sur) &nbsp; <span style="color:#e07a1f">■</span> más seco (Nordeste)</details>`;
+  return d;
+};
+legend.addTo(map);
+
+L.rectangle([[-33.8, -57.7], [-22.5, -47.0]], { color: "#3b6fd8", weight: 0, fillOpacity: 0.06, interactive: false }).addTo(map);
+L.rectangle([[-18.3, -48.0], [-1.0, -32.0]], { color: "#e07a1f", weight: 0, fillOpacity: 0.06, interactive: false }).addTo(map);
+
+const state = { win: "early", south: true, ne: true, others: true, sel: null };
+
+function visible(p) { return (p.region === "South" && state.south) || (p.region === "Northeast" && state.ne); }
+
+function drawMap() {
+  Object.values(layers).forEach((l) => l.clearLayers());
+  const shownGw = new Set(PRICED.filter(visible).map((p) => p.gw));
+  if (state.ne && shownGw.has("FOR")) shownGw.add("JJD");
+  const sel = state.sel && PRICED.find((p) => p.id === state.sel);
+
+  L.marker([BUE.lat, BUE.lng], { icon: L.divIcon({ className: "", html: `<span class="plane">✈ BUE</span>` }) })
+    .bindPopup(`<b>${BUE.name}</b><br>Punto de partida`).addTo(layers.gateways);
+
+  for (const [code, g] of Object.entries(GATEWAYS)) {
+    if (!shownGw.has(code)) continue;
+    const f = g[state.win];
+    L.marker([g.lat, g.lng], { icon: L.divIcon({ className: "", html: `<span class="plane">✈ ${code}</span>` }), zIndexOffset: 500 })
+      .bindPopup(`<b>${g.name} (${code})</b><br>Ida y vuelta más barata (${WINDOWS[state.win].toLowerCase()}): <b>${usd(f.price)}</b> p/p<br>${fmtRange(f.d1, f.d2)} · ${f.desc}<br><a href="${GF(g.q, f.d1, f.d2)}" target="_blank" rel="noopener">Ver en Google Flights</a>`)
+      .addTo(layers.gateways);
+    const hot = sel && sel.gw === code;
+    L.polyline([[BUE.lat, BUE.lng], [g.lat, g.lng]], { color: hot ? "#0f766e" : "#9ca3af", weight: hot ? 2.5 : 1, opacity: hot ? 0.9 : 0.45, dashArray: "6 6" }).addTo(layers.routes);
+  }
+
+  if (state.others) {
+    for (const o of OTHERS) {
+      if (!shownGw.has(o.gw)) continue;
+      L.circleMarker([o.lat, o.lng], { radius: 5, color: "#fff", weight: 1, fillColor: "#94a3b8", fillOpacity: 1 })
+        .bindPopup(`<b>${o.name}</b><br>${o.vibe}<br>Desde ${GATEWAYS[o.gw].name} (${o.gw}): ${o.transfer}<br><i>Sin cotizar todavía</i>`)
+        .addTo(layers.others);
+      L.polyline([[GATEWAYS[o.gw].lat, GATEWAYS[o.gw].lng], [o.lat, o.lng]], { color: "#94a3b8", weight: 1, opacity: 0.5 }).addTo(layers.routes);
+    }
+  }
+
+  for (const p of PRICED) {
+    if (!visible(p)) continue;
+    const c = cost(p, state.win);
+    const short = p.id === "milagres" ? "Milagres" : p.id === "noronha" ? "Noronha" : p.name;
+    L.marker([p.lat, p.lng], {
+      icon: L.divIcon({ className: "", html: `<span class="pin ${state.sel === p.id ? "sel" : ""}" style="background:${color(c.total)}">${short} ${usd(c.total)}</span>` }),
+      zIndexOffset: 1000,
+    }).on("click", () => select(p.id, false)).addTo(layers.priced);
+    L.polyline([[GATEWAYS[p.gw].lat, GATEWAYS[p.gw].lng], [p.lat, p.lng]], { color: color(c.total), weight: 2.5, opacity: 0.8 }).addTo(layers.routes);
+  }
+}
+
+function drawTable() {
+  const rows = PRICED.filter(visible).map((p) => ({ p, c: cost(p, state.win) })).sort((a, b) => a.c.total - b.c.total);
+  document.getElementById("rank").innerHTML = rows.map(({ p, c }, i) => `
+    <tr data-id="${p.id}" class="${state.sel === p.id ? "sel" : ""}">
+      <td>${i + 1}</td>
+      <td><span class="dot" style="background:${color(c.total)}"></span>${p.name}<span class="tag ${p.region === "South" ? "south" : "ne"}">${p.state}</span><span class="dates">${fmtRange(c.d1, c.d2)}</span></td>
+      <td>${usd(c.perPerson)}</td><td><b>${usd(c.total)}</b></td>
+    </tr>`).join("");
+  document.querySelectorAll("#rank tr").forEach((tr) => tr.addEventListener("click", () => select(tr.dataset.id, true)));
+}
+
+function gridHtml(g) {
+  const ranges = { early: ["01-03", "01-04", "01-05", "01-06", "01-07"], late: ["01-23", "01-24", "01-25", "01-26", "01-27", "01-28"] };
+  const best = g[state.win].d1.slice(5);
+  const days = ranges[state.win];
+  return `<div class="grid"><b>Ida y vuelta de 7 noches según el día de salida (p/p):</b>
+    <table><tr>${days.map((d) => `<th>${fmtDate("2027-" + d)}</th>`).join("")}</tr>
+    <tr>${days.map((d) => `<td class="${d === best ? "best" : ""}">${g.grid[d] == null ? "—" : "$" + g.grid[d].toLocaleString("es-AR")}</td>`).join("")}</tr></table></div>`;
+}
+
+function drawDetail() {
+  const el = document.getElementById("detail");
+  const p = PRICED.find((x) => x.id === state.sel);
+  if (!p || !visible(p)) { el.innerHTML = `<div class="card note">Hacé clic en un destino de la tabla o del mapa para ver el detalle.</div>`; return; }
+  const c = cost(p, state.win);
+  const s = p.stays[state.win];
+  const g = GATEWAYS[p.gw];
+  const f = g[state.win];
+  const alts = OTHERS.filter((o) => o.gw === p.gw || (p.gw === "FOR" && o.gw === "JJD"));
+  el.innerHTML = `
+    <div class="card">
+      <h2>${p.name}, ${p.state} <span class="tag ${p.region === "South" ? "south" : "ne"}">${REGION[p.region]}</span></h2>
+      <div class="note" style="margin-top:0">${p.vibe} · <b>${fmtRange(c.d1, c.d2)}</b></div>
+      <div class="kpis">
+        <div class="kpi"><b>${usd(c.perPerson)}</b><span>Por persona</span></div>
+        <div class="kpi"><b>${usd(c.total)}</b><span>Total para 2</span></div>
+      </div>
+      <div class="rows">
+        <div><span>Vuelo ida y vuelta BUE ↔ ${p.gw}, por persona</span><span>${usd(c.flights)}</span></div>
+        <div><span>Airbnb, 7 noches (mitad cada uno)</span><span>${usd(c.stay)} → ${usd(c.stay / 2)}</span></div>
+        ${c.fees ? `<div><span>Tasas de la isla (TPA + parque), por persona</span><span>${usd(c.fees / 2)}</span></div>` : ""}
+      </div>
+      <div class="note"><b>Alojamiento:</b> <a href="${AIR(s.id, p.gw, state.win)}" target="_blank" rel="noopener">${s.t}</a> · ★ ${s.r} · ${s.d}</div>
+      <div class="note"><b>Vuelo:</b> ${f.desc} · <a href="${GF(g.q, f.d1, f.d2)}" target="_blank" rel="noopener">ver en Google Flights</a></div>
+      ${gridHtml(g)}
+      <div class="note"><b>Cómo llegar:</b> ${p.transfer}</div>
+      <div class="weather ${WEATHER[p.region].cls}">${WEATHER[p.region].text}</div>
+      ${alts.length ? `<div class="note" style="margin-top:10px"><b>Otras playas desde ${g.name}:</b></div>
+      <ul class="alts">${alts.map((o) => `<li><b>${o.name}</b> — ${o.transfer} · ${o.vibe}</li>`).join("")}</ul>` : ""}
+    </div>`;
+}
+
+function select(id, pan) {
+  state.sel = id;
+  render();
+  const p = PRICED.find((x) => x.id === id);
+  if (pan && p) map.flyTo([p.lat, p.lng], 8, { duration: 0.8 });
+  if (isMobile()) document.getElementById("detail").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+function render() { drawTable(); drawMap(); drawDetail(); }
+
+document.querySelectorAll("#winSeg button").forEach((b) => b.addEventListener("click", () => {
+  state.win = b.dataset.win;
+  document.querySelectorAll("#winSeg button").forEach((x) => x.classList.toggle("on", x === b));
+  render();
+}));
+document.getElementById("fSouth").addEventListener("change", (e) => { state.south = e.target.checked; render(); });
+document.getElementById("fNE").addEventListener("change", (e) => { state.ne = e.target.checked; render(); });
+document.getElementById("fOthers").addEventListener("change", (e) => { state.others = e.target.checked; render(); });
+
+render();
+</script>
+</body>
+</html>
