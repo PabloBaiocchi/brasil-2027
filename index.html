@@ -91,6 +91,24 @@
   .gwtable small { display: block; color: var(--muted); }
   .carrow { border-top: 1px solid var(--line); padding: 8px 0; font-size: 13px; }
   .carrow div { margin-top: 3px; }
+  .legend-list { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 10px; font-size: 12.5px; }
+  .bzone { border: 1px solid var(--line); border-left: 5px solid var(--c); border-radius: 10px; padding: 10px 12px; margin-bottom: 10px; cursor: pointer; }
+  .bzone h3 { margin: 0 0 4px; font-size: 15px; }
+  .bzone .badge { float: right; font-size: 11px; font-weight: 700; color: #fff; background: var(--c); padding: 1px 8px; border-radius: 10px; }
+  .bzone ul { margin: 4px 0 0; padding-left: 0; list-style: none; font-size: 12.5px; }
+  .bzone li { margin: 2px 0; padding-left: 16px; text-indent: -16px; }
+  .bzone li.pro::before { content: "✓ "; color: var(--green); font-weight: 700; }
+  .bzone li.con::before { content: "✗ "; color: var(--red); font-weight: 700; }
+  .btable td, .btable th { padding: 6px 4px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; white-space: normal; font-size: 12.5px; }
+  .btable td.num { text-align: right; white-space: nowrap; }
+  .btable tr.click { cursor: pointer; }
+  .btable small { color: var(--muted); display: block; }
+  .bl { font-size: 10.5px; background: #1d4ed8; color: #fff; border-radius: 6px; padding: 0 5px; margin-left: 4px; }
+  .house { display: inline-block; transform: translate(-50%, -100%); background: #fff; border: 2px solid var(--c); color: var(--ink); font-weight: 700; font-size: 11.5px; padding: 1px 6px; border-radius: 10px; white-space: nowrap; box-shadow: 0 1px 4px rgba(0,0,0,.3); }
+  .house.sel { background: var(--c); color: #fff; }
+  .blbl { background: transparent; border: 0; box-shadow: none; font-weight: 700; font-size: 11px; color: var(--ink); text-shadow: 0 0 3px #fff, 0 0 3px #fff, 0 0 3px #fff; }
+  .blbl::before { display: none; }
+  .star { font-size: 18px; transform: translate(-50%, -50%); display: inline-block; text-shadow: 0 0 3px #fff; }
   .tabs { overflow-x: auto; scrollbar-width: none; }
   .tabs button { white-space: nowrap; }
   .lg h2 { font-size: 15px; margin: 18px 0 6px; }
@@ -122,7 +140,7 @@
     .pc { grid-template-columns: 1fr; }
     .tabs { position: sticky; top: 42vh; top: 42svh; z-index: 4; background: var(--panel); margin: 6px -14px 12px; padding: 0 14px; }
     .tabs button { flex: 1 0 auto; padding: 12px 10px; }
-    #detail, .fcard { scroll-margin-top: calc(42svh + 56px); }
+    #detail, .fcard, .bzone, .btable tr.click { scroll-margin-top: calc(42svh + 56px); }
     .fnum { width: 22px; height: 22px; font-size: 11px; }
   }
 </style>
@@ -136,6 +154,7 @@
       <button data-tab="fln">Desde Floripa</button>
       <button data-tab="ne">Nordeste</button>
       <button data-tab="lagos">Región de los Lagos</button>
+      <button data-tab="agua">Agua en Búzios</button>
     </nav>
     <section id="tab-compare">
     <div class="sub">Desde Buenos Aires · 7 noches · 2 personas · vuelos ida y vuelta · fechas elegidas por el pasaje más barato · precios vistos el 2/12/2026 (USD)</div>
@@ -188,6 +207,24 @@
       <div class="controls" id="lagosZones"></div>
       <div id="lagosList"></div>
       <div class="foot">Micros, transfers, tasas y paseos: sitios de 1001, OPC Tour, Kiwitaxi, Viaja na Milha y guías locales, consultados el 3/12/2026 (precios de micro de fechas de diciembre; en enero pueden subir). Airbnb: búsqueda con filtro "Cocina", 2 adultos, totales de 7 noches en USD; distancia a la playa y cocina verificadas en cada anuncio. Conversión: R$ 5,59 por dólar. Fotos: Wikimedia Commons, con autor y licencia en cada tarjeta.</div>
+    </section>
+
+    <section id="tab-agua" hidden>
+      <div class="sub">Calidad del agua en las playas de Búzios según las muestras del INEA (organismo ambiental de Rio) de 2026, y dónde conviene quedarse. Airbnbs con cocina, a ≤3 cuadras de la playa, 7 noches para 2, precios vistos el 3/12/2026.</div>
+      <div class="lg"><h2>💧 Calidad del agua</h2></div>
+      <div class="legend-list" id="aguaLegend"></div>
+      <div class="note"><b>Para bañarse:</b> Geribá, Ferradura, João Fernandes, Azeda, Azedinha y Brava (aptas en las 13 muestras del año). <b>Evitar:</b> Armação (frente a la Orla Bardot) y Canto. Después de lluvias fuertes, el INEA recomienda no bañarse cerca de desagües en ninguna playa.</div>
+      <div class="lg"><h2>🏠 Dónde quedarse</h2></div>
+      <div class="controls">
+        <div class="seg" id="aguaWin">
+          <button data-win="early" class="on">7–14 de enero</button>
+          <button data-win="late">27 ene–3 feb</button>
+        </div>
+      </div>
+      <div id="aguaZones"></div>
+      <div class="lg"><h2>📋 Todas las playas</h2></div>
+      <table class="btable" id="aguaBeaches"></table>
+      <div class="foot">Fuentes: INEA, boletín de Búzios nº 13 (4/11/2026) e historial 2026, resumidos por <a href="https://viajanamilha.com.br/turistometro/buzios" target="_blank" rel="noopener">Viaja na Milha</a> (10/11/2026); Bandera Azul 2026/27: Prefeitura de Búzios. "Sin dato" = playa que no figura en ese resumen. Forma de las playas: OpenStreetMap. Airbnb muestra la ubicación aproximada de cada alojamiento, así que las distancias en línea recta son orientativas. Uber dentro de Búzios: R$ 15–22 por viaje.</div>
     </section>
   </aside>
   <div id="map"></div>
@@ -488,6 +525,7 @@ function select(id, pan) {
 }
 
 function render() {
+  if (state.tab === "agua") { drawAgua(); return; }
   if (GUIDES[state.tab]) { drawGuide(state.tab); return; }
   drawTable(); drawMap(); drawDetail();
 }
@@ -1071,21 +1109,176 @@ function selectGuide(key, id, fly) {
   document.getElementById(`${key}-${id}`)?.scrollIntoView({ behavior: "smooth", block: isMobile() ? "start" : "nearest" });
 }
 
+// ---------- pestaña "Agua en Búzios" ----------
+const B_STATUS = {
+  ok:      { label: "Apta en todas las muestras", hex: "#16a34a" },
+  partial: { label: "Apta, dato incompleto", hex: "#84cc16" },
+  mixed:   { label: "Impropia en muestras recientes", hex: "#f59e0b" },
+  bad:     { label: "Impropia casi siempre", hex: "#dc2626" },
+  nodata:  { label: "Sin dato", hex: "#9ca3af" },
+};
+const B_BEACHES = {
+  geriba:          { name: "Geribá", s: "ok", d: "Apta en las 13 muestras de 2026." },
+  ferradura:       { name: "Ferradura", s: "ok", d: "Apta en las 13 muestras de 2026." },
+  joaofernandes:   { name: "João Fernandes", s: "ok", d: "Apta en las 13 muestras de 2026." },
+  azeda:           { name: "Azeda", s: "ok", d: "Apta en las 13 muestras de 2026.", flag: true },
+  azedinha:        { name: "Azedinha", s: "ok", d: "Apta en las 13 muestras de 2026.", flag: true },
+  brava:           { name: "Brava", s: "ok", d: "Apta en las 13 muestras de 2026." },
+  tucuns:          { name: "Tucuns", s: "partial", d: "Apta en el último boletín (4/11).", flag: true },
+  tartaruga:       { name: "Tartaruga", s: "partial", d: "Apta de enero a junio; en el último boletín no hubo muestras suficientes." },
+  ossos:           { name: "Ossos", s: "mixed", d: "Impropia en 3 de 6 muestras entre julio y octubre; apta el 4/11." },
+  forno:           { name: "Forno", s: "mixed", d: "Impropia el 21/10 y el 4/11, después de 7 muestras aptas.", flag: true },
+  armacao:         { name: "Armação (Orla Bardot)", s: "bad", d: "Impropia en 10 de 13 muestras de 2026 (apta en el último boletín)." },
+  canto:           { name: "Canto", s: "bad", d: "Impropia en las últimas 3 muestras (7/10, 21/10 y 4/11)." },
+  josegoncalves:   { name: "José Gonçalves", s: "nodata", d: "Sin dato del INEA en la fuente.", flag: true },
+  joaofernandinho: { name: "João Fernandinho", s: "nodata", d: "Sin dato del INEA en la fuente." },
+  manguinhos:      { name: "Manguinhos", s: "nodata", d: "Sin dato del INEA en la fuente." },
+  ferradurinha:    { name: "Ferradurinha", s: "nodata", d: "Sin dato del INEA en la fuente." },
+  foca:            { name: "Foca", s: "nodata", d: "Sin dato del INEA en la fuente." },
+  olhodeboi:       { name: "Olho de Boi", s: "nodata", d: "Sin dato del INEA en la fuente." },
+  amores:          { name: "Amores", s: "nodata", d: "Sin dato del INEA en la fuente." },
+};
+const B_GEO = {"joaofernandes":[[-22.7423,-41.8779],[-22.7425,-41.8775],[-22.7426,-41.8768],[-22.7425,-41.876],[-22.7423,-41.8757],[-22.7423,-41.8753],[-22.7419,-41.8745],[-22.7414,-41.8739],[-22.7412,-41.8738],[-22.7407,-41.8738],[-22.7408,-41.874],[-22.7413,-41.874],[-22.7418,-41.8748],[-22.7423,-41.8758],[-22.7425,-41.8768],[-22.7423,-41.8779]],"joaofernandinho":[[-22.7397,-41.874],[-22.7394,-41.8739],[-22.7392,-41.874],[-22.7391,-41.874],[-22.739,-41.8741],[-22.7388,-41.8742],[-22.7388,-41.8741],[-22.7388,-41.8741],[-22.7392,-41.8738],[-22.7393,-41.8738],[-22.7394,-41.8738],[-22.7395,-41.8738],[-22.7396,-41.8738],[-22.7397,-41.874]],"ossos":[[-22.745,-41.8817],[-22.7454,-41.8815],[-22.7458,-41.8815],[-22.7463,-41.8816],[-22.7466,-41.8816],[-22.7468,-41.8818],[-22.7468,-41.8816],[-22.7466,-41.8814],[-22.7464,-41.8813],[-22.7462,-41.8813],[-22.7458,-41.8813],[-22.7455,-41.8813],[-22.7452,-41.8814],[-22.745,-41.8815],[-22.745,-41.8816],[-22.745,-41.8817]],"azeda":[[-22.7426,-41.882],[-22.7426,-41.8819],[-22.7426,-41.8818],[-22.7425,-41.8818],[-22.7423,-41.8817],[-22.7421,-41.8817],[-22.7418,-41.8816],[-22.7417,-41.8817],[-22.7417,-41.8817],[-22.7419,-41.8817],[-22.7421,-41.8818],[-22.7423,-41.8819],[-22.7426,-41.882]],"azedinha":[[-22.7413,-41.882],[-22.7413,-41.882],[-22.7413,-41.8819],[-22.7412,-41.8819],[-22.7411,-41.8819],[-22.741,-41.882],[-22.741,-41.8821],[-22.7411,-41.8823],[-22.7411,-41.8823],[-22.7411,-41.8823],[-22.7411,-41.8822],[-22.7413,-41.8821],[-22.7413,-41.882]],"armacao":[[-22.7509,-41.8836],[-22.7504,-41.8829],[-22.7497,-41.882],[-22.7493,-41.8818],[-22.7492,-41.8818],[-22.7482,-41.8816],[-22.748,-41.8817],[-22.7478,-41.8818],[-22.7477,-41.8817],[-22.7479,-41.8817],[-22.748,-41.8817],[-22.7481,-41.8815],[-22.7488,-41.8815],[-22.749,-41.8817],[-22.7493,-41.8817],[-22.7495,-41.8818],[-22.75,-41.8822],[-22.7507,-41.883],[-22.7509,-41.8836]],"canto":[[-22.7545,-41.8862],[-22.7547,-41.8866],[-22.755,-41.8874],[-22.7553,-41.8889],[-22.7552,-41.8908],[-22.7548,-41.8928],[-22.754,-41.8953],[-22.7535,-41.8961],[-22.7531,-41.8962],[-22.7531,-41.8959],[-22.7538,-41.8952],[-22.7548,-41.8924],[-22.7552,-41.8892],[-22.7547,-41.887],[-22.7543,-41.8859]],"tartaruga":[[-22.7563,-41.9026],[-22.7564,-41.9025],[-22.7566,-41.9031],[-22.7566,-41.9034],[-22.7566,-41.9037],[-22.7569,-41.9038],[-22.7572,-41.9048],[-22.757,-41.906],[-22.7568,-41.9064],[-22.7564,-41.9077],[-22.7562,-41.9075],[-22.7569,-41.9057],[-22.757,-41.9045],[-22.7566,-41.9039],[-22.7563,-41.9038],[-22.7563,-41.9037],[-22.7565,-41.9033],[-22.7564,-41.9026]],"forno":[[-22.7612,-41.8756],[-22.7613,-41.8756],[-22.7613,-41.8755],[-22.7613,-41.8755],[-22.7613,-41.8755],[-22.7613,-41.8753],[-22.7615,-41.875],[-22.7616,-41.8748],[-22.7617,-41.8747],[-22.7615,-41.8746],[-22.7614,-41.8747],[-22.7611,-41.8752],[-22.761,-41.8754],[-22.761,-41.8755],[-22.7611,-41.8756],[-22.7612,-41.8756]],"ferradura":[[-22.7749,-41.8857],[-22.775,-41.8863],[-22.7744,-41.8879],[-22.7739,-41.8885],[-22.7723,-41.8891],[-22.7714,-41.8891],[-22.7697,-41.8881],[-22.7691,-41.8875],[-22.7686,-41.8866],[-22.7682,-41.8857],[-22.7685,-41.8839],[-22.7688,-41.883],[-22.7692,-41.8829],[-22.7687,-41.8837],[-22.7684,-41.8853],[-22.7688,-41.8866],[-22.7697,-41.888],[-22.7714,-41.8889],[-22.7728,-41.8889],[-22.7741,-41.8882],[-22.7742,-41.8876],[-22.775,-41.886]],"ferradurinha":[[-22.7814,-41.8998],[-22.7813,-41.8998],[-22.7812,-41.8998],[-22.7811,-41.8999],[-22.7811,-41.9],[-22.7813,-41.9001],[-22.7815,-41.9003],[-22.7817,-41.9004],[-22.7819,-41.9004],[-22.782,-41.9004],[-22.782,-41.9003],[-22.782,-41.9002],[-22.7819,-41.9002],[-22.7817,-41.9002],[-22.7815,-41.9],[-22.7814,-41.8999],[-22.7814,-41.8998]],"geriba":[[-22.7825,-41.9169],[-22.7807,-41.9138],[-22.7783,-41.9074],[-22.7801,-41.9037],[-22.7809,-41.9036],[-22.7806,-41.9032],[-22.7795,-41.9037],[-22.7789,-41.9042],[-22.7783,-41.9055],[-22.778,-41.9064],[-22.778,-41.9079],[-22.7782,-41.9092],[-22.7784,-41.9098],[-22.779,-41.9114],[-22.7796,-41.9128],[-22.7804,-41.914],[-22.7806,-41.9143],[-22.782,-41.9165]],"tucuns":[[-22.7863,-41.921],[-22.7862,-41.9212],[-22.787,-41.9219],[-22.7913,-41.9254],[-22.7964,-41.9286],[-22.8,-41.9303],[-22.803,-41.9311],[-22.806,-41.9311],[-22.8063,-41.9306],[-22.7999,-41.9299],[-22.7916,-41.9255],[-22.7887,-41.9231],[-22.7865,-41.9212],[-22.7864,-41.9209],[-22.7864,-41.9209]],"brava":[[-22.7537,-41.8734],[-22.7542,-41.8728],[-22.7549,-41.8719],[-22.7553,-41.8713],[-22.7556,-41.8704],[-22.7557,-41.8696],[-22.7559,-41.8694],[-22.7559,-41.87],[-22.7555,-41.8712],[-22.7553,-41.8716],[-22.7551,-41.8718],[-22.755,-41.872],[-22.7549,-41.8723],[-22.7546,-41.8727],[-22.7544,-41.8732],[-22.7542,-41.8734],[-22.7539,-41.8735]],"manguinhos":[[-22.7582,-41.9424],[-22.7623,-41.9387],[-22.7661,-41.9342],[-22.7695,-41.9283],[-22.7706,-41.9252],[-22.7712,-41.9226],[-22.7717,-41.9176],[-22.7709,-41.9142],[-22.7695,-41.9123],[-22.7682,-41.9104],[-22.7654,-41.9086],[-22.7619,-41.9081],[-22.7584,-41.909],[-22.7583,-41.9092],[-22.7615,-41.9086],[-22.764,-41.9084],[-22.7659,-41.9088],[-22.7692,-41.9121],[-22.7711,-41.9153],[-22.7701,-41.9262],[-22.7655,-41.9346]],"olhodeboi":[[-22.755,-41.8653],[-22.7551,-41.8654],[-22.7552,-41.8654],[-22.7553,-41.8654],[-22.7553,-41.8653],[-22.7553,-41.8652],[-22.7553,-41.8652],[-22.7553,-41.865],[-22.7553,-41.8649],[-22.7551,-41.865],[-22.755,-41.8653]],"josegoncalves":[[-22.8099,-41.9412],[-22.8098,-41.9415],[-22.8098,-41.9416],[-22.8098,-41.9418],[-22.8098,-41.942],[-22.8099,-41.9421],[-22.81,-41.9423],[-22.8102,-41.9424],[-22.8104,-41.9424],[-22.8106,-41.9424],[-22.8108,-41.9423],[-22.8109,-41.942],[-22.8106,-41.9422],[-22.8104,-41.9421],[-22.8102,-41.942],[-22.81,-41.9418],[-22.8099,-41.9415],[-22.8099,-41.9412]],"amores":[[-22.7516,-41.8971],[-22.7517,-41.8972],[-22.7518,-41.8972],[-22.752,-41.8969],[-22.7519,-41.8968],[-22.7518,-41.8968],[-22.7516,-41.8971]],"foca":[[-22.7654,-41.8788],[-22.7654,-41.879],[-22.7652,-41.879],[-22.7652,-41.8789],[-22.7651,-41.8789],[-22.7651,-41.8787],[-22.7651,-41.8787],[-22.7652,-41.8786],[-22.7653,-41.8787],[-22.7654,-41.8788]]};
+const B_RUA = [-22.7553, -41.8874];
+const B_ZONES = [
+  { id: "geriba", name: "Geribá", rank: "1ª opción", c: "#16a34a", center: [-22.778, -41.908], zoom: 15,
+    pros: ["Playa apta en todas las muestras, a pie", "Ambiente de playa, con bares y beach clubs"],
+    cons: ["El centro (Rua das Pedras) queda a ~3 km: Uber de R$ 15–22 para salir a cenar"] },
+  { id: "ossos", name: "Ossos / Orla Bardot norte", rank: "2ª opción", c: "#0891b2", center: [-22.746, -41.881], zoom: 16,
+    pros: ["Azeda y Azedinha (aptas siempre) a 450–700 m caminando", "Rua das Pedras a ~1 km por la Orla Bardot"],
+    cons: ["La playa de enfrente (Armação/Ossos) no es para bañarse", "Las opciones frente a la Orla son caras"] },
+  { id: "ferradura", name: "Ferradura", rank: "3ª opción", c: "#7c3aed", center: [-22.772, -41.889], zoom: 15,
+    pros: ["Ensenada calma, apta en todas las muestras", "Tranquila"],
+    cons: ["Lo que apareció cerca es caro", "Centro a ~2 km"] },
+  { id: "brava", name: "Brava / Forno", rank: "Con reparos", c: "#f59e0b", center: [-22.756, -41.876], zoom: 15,
+    pros: ["Brava (apta siempre) a 400–850 m", "Centro a 1–1,4 km"],
+    cons: ["Forno dio impropia en las dos últimas muestras", "Brava es de mar abierto"] },
+  { id: "centro", name: "Centro / Praia do Canto", rank: "Evitar para playa", c: "#dc2626", center: [-22.757, -41.889], zoom: 16,
+    pros: ["Restaurantes y noche a pie", "Lo más barato"],
+    cons: ["Canto y Armação impropias", "La playa apta más cercana (Ferradura) a más de 1 km"] },
+];
+const B_LISTINGS = [
+  { id: "1349887571789416098", t: "Palima Geribá", z: "geriba", lat: -22.7763, lng: -41.9062, r: "4,93 (30)", p: { late: 726 } },
+  { id: "1567261547601006251", t: "Depto luminoso cerca de la playa", z: "geriba", lat: -22.7744, lng: -41.9169, r: "5,0 (26)", p: { early: 584 } },
+  { id: "1010126641784811454", t: "Casa di Zaia – Estudio 02", z: "ossos", lat: -22.7463, lng: -41.8804, r: "4,85 (26)", p: { early: 639 } },
+  { id: "779039864429819807", t: "Casa da Lagoa", z: "ossos", lat: -22.7463, lng: -41.8804, r: "4,91 (102)", p: { early: 935 } },
+  { id: "1528979760421220231", t: "Casa Pé na Areia", z: "ossos", lat: -22.7476, lng: -41.8819, r: "5,0 (29)", p: { late: 977 } },
+  { id: "45362425", t: "Flat frente a la Orla Bardot Ap03", z: "ossos", lat: -22.7481, lng: -41.8818, r: "4,95 (160)", p: { late: 1236 } },
+  { id: "51765743", t: "Apartamento 04 Orla Bardot", z: "ossos", lat: -22.7489, lng: -41.8814, r: "4,86 (230)", p: { late: 1252 } },
+  { id: "40797218", t: "Depto exclusivo en la Orla Bardot", z: "ossos", lat: -22.749, lng: -41.8814, r: "4,93 (207)", p: { late: 1532 } },
+  { id: "22452403", t: "Cobertura con vista al mar", z: "ossos", lat: -22.7479, lng: -41.8811, r: "4,87 (186)", p: { early: 1727 } },
+  { id: "1555867747053093966", t: "Casa con vista al mar (Ferradura)", z: "ferradura", lat: -22.773, lng: -41.8949, r: "5,0 (24)", p: { late: 1968 } },
+  { id: "861607984346803143", t: "Beach Brava", z: "brava", lat: -22.7504, lng: -41.8792, r: "4,93 (56)", p: { early: 591 } },
+  { id: "1475488903492579844", t: "Beach Brava 2", z: "brava", lat: -22.7519, lng: -41.8766, r: "5,0 (13)", p: { early: 595 } },
+  { id: "3884584", t: "Chalé frente a la Praia do Forno", z: "brava", lat: -22.7621, lng: -41.8754, r: "4,89 (217)", p: { late: 841 } },
+  { id: "22279875", t: "La Casita – centro", z: "centro", lat: -22.759, lng: -41.8895, r: "4,83 (263)", p: { early: 685, late: 585 } },
+  { id: "940070808791520289", t: "Studio 6 – centro", z: "centro", lat: -22.7563, lng: -41.8892, r: "4,86 (85)", p: { late: 613 } },
+  { id: "1382013174558085651", t: "Azul loft – centro", z: "centro", lat: -22.7575, lng: -41.8878, r: "4,83 (42)", p: { late: 687 } },
+  { id: "1442346125555206157", t: "Casa Rosa – centro", z: "centro", lat: -22.7585, lng: -41.8906, r: "5,0 (46)", p: { early: 894 } },
+  { id: "935432570443737005", t: "Estudio a 50 m de Rua das Pedras", z: "centro", lat: -22.7562, lng: -41.8871, r: "4,96 (124)", p: { early: 1165 } },
+];
+const B_WIN = { early: ["2027-01-07", "2027-01-14"], late: ["2027-01-27", "2027-02-03"] };
+const bHav = (a, b) => { const R = 6371000, k = Math.PI / 180; const dLat = (b[0] - a[0]) * k, dLng = (b[1] - a[1]) * k; const x = Math.sin(dLat / 2) ** 2 + Math.cos(a[0] * k) * Math.cos(b[0] * k) * Math.sin(dLng / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(x)); };
+const bDist = (p, beach) => Math.min(...B_GEO[beach].map((q) => bHav(p, q)));
+const bM = (m) => (m < 1000 ? `${Math.round(m / 10) * 10} m` : `${(m / 1000).toFixed(1).replace(".", ",")} km`);
+for (const l of B_LISTINGS) {
+  const p = [l.lat, l.lng];
+  l.near = Object.keys(B_GEO).map((b) => [b, bDist(p, b)]).sort((a, b) => a[1] - b[1])[0];
+  l.clean = Object.keys(B_GEO).filter((b) => B_BEACHES[b].s === "ok").map((b) => [b, bDist(p, b)]).sort((a, b) => a[1] - b[1])[0];
+  l.centro = bHav(p, B_RUA);
+}
+
+const AGUA = { layer: L.layerGroup(), houses: L.layerGroup(), win: "early", sel: null, bounds: [[-22.79, -41.93], [-22.735, -41.865]] };
+L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", { maxZoom: 19, attribution: "Imágenes &copy; Esri" }).addTo(AGUA.layer);
+L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}", { maxZoom: 16, opacity: 0.8 }).addTo(AGUA.layer);
+for (const [id, pts] of Object.entries(B_GEO)) {
+  const b = B_BEACHES[id], s = B_STATUS[b.s];
+  L.polygon(pts, { color: s.hex, weight: 3, fillColor: s.hex, fillOpacity: 0.55 })
+    .bindPopup(`<b>${b.name}</b>${b.flag ? '<span class="bl">Bandera Azul</span>' : ""}<br><span class="dot" style="background:${s.hex}"></span>${s.label}<br><small>${b.d}</small>`)
+    .bindTooltip(b.name, { permanent: true, direction: "center", className: "blbl" })
+    .addTo(AGUA.layer);
+}
+L.marker(B_RUA, { icon: L.divIcon({ className: "", html: '<span class="star">⭐</span>' }) }).bindTooltip("Rua das Pedras (centro)", { direction: "top" }).addTo(AGUA.layer);
+AGUA.houses.addTo(AGUA.layer);
+
+const bLink = (l) => `https://www.airbnb.com.ar/rooms/${l.id}?check_in=${B_WIN[AGUA.win][0]}&check_out=${B_WIN[AGUA.win][1]}&adults=2&currency=USD`;
+function bPopup(l) {
+  const n = B_BEACHES[l.near[0]], ns = B_STATUS[n.s];
+  return `<b>${l.t}</b><br>${usd(l.p[AGUA.win])} (7 noches) · ★ ${l.r}<br>Playa más cercana: ${n.name} (${bM(l.near[1])}) <span class="dot" style="background:${ns.hex}"></span>${ns.label}<br>Playa apta más cercana: ${B_BEACHES[l.clean[0]].name} a ${bM(l.clean[1])}<br>Rua das Pedras a ${bM(l.centro)}<br><a href="${bLink(l)}" target="_blank" rel="noopener">Ver en Airbnb</a>`;
+}
+
+function drawAgua() {
+  document.getElementById("aguaLegend").innerHTML = Object.values(B_STATUS).map((s) => `<div><span class="dot" style="background:${s.hex}"></span>${s.label}</div>`).join("");
+  const order = ["ok", "partial", "mixed", "bad", "nodata"];
+  document.getElementById("aguaBeaches").innerHTML = `<tr><th>Playa</th><th>INEA 2026</th></tr>` + Object.entries(B_BEACHES)
+    .sort((a, b) => order.indexOf(a[1].s) - order.indexOf(b[1].s))
+    .map(([id, b]) => `<tr class="click" data-beach="${id}"><td><span class="dot" style="background:${B_STATUS[b.s].hex}"></span>${b.name}${b.flag ? '<span class="bl">Bandera Azul</span>' : ""}</td><td>${b.d}</td></tr>`).join("");
+  document.querySelectorAll("#aguaBeaches tr[data-beach]").forEach((tr) => tr.addEventListener("click", () => {
+    map.flyToBounds(L.latLngBounds(B_GEO[tr.dataset.beach]), { maxZoom: 16, duration: 0.8 });
+    if (isMobile()) window.scrollTo({ top: 0, behavior: "smooth" });
+  }));
+  AGUA.houses.clearLayers();
+  const shown = B_LISTINGS.filter((l) => l.p[AGUA.win]);
+  for (const l of shown) {
+    const z = B_ZONES.find((x) => x.id === l.z);
+    L.marker([l.lat, l.lng], { icon: L.divIcon({ className: "", html: `<span class="house ${AGUA.sel === l.id ? "sel" : ""}" style="--c:${z.c}">🏠 ${usd(l.p[AGUA.win])}</span>` }), zIndexOffset: AGUA.sel === l.id ? 1000 : 500 })
+      .on("click", () => selectAgua(l.id, false))
+      .bindPopup(bPopup(l))
+      .addTo(AGUA.houses);
+  }
+  document.getElementById("aguaZones").innerHTML = B_ZONES.map((z) => {
+    const ls = shown.filter((l) => l.z === z.id).sort((a, b) => a.p[AGUA.win] - b.p[AGUA.win]);
+    return `<div class="bzone" style="--c:${z.c}" data-zone="${z.id}">
+      <span class="badge">${z.rank}</span><h3>${z.name}</h3>
+      <ul>${z.pros.map((x) => `<li class="pro">${x}</li>`).join("")}${z.cons.map((x) => `<li class="con">${x}</li>`).join("")}</ul>
+      ${ls.length ? `<table class="btable" style="margin-top:6px">${ls.map((l) => `<tr class="click" id="brow-${l.id}" data-id="${l.id}" ${AGUA.sel === l.id ? 'style="background:#e6f2f0"' : ""}>
+        <td><a href="${bLink(l)}" target="_blank" rel="noopener">${l.t}</a><small>★ ${l.r} · playa apta: ${B_BEACHES[l.clean[0]].name} a ${bM(l.clean[1])} · centro a ${bM(l.centro)}</small></td>
+        <td class="num"><b>${usd(l.p[AGUA.win])}</b><small>${usd(l.p[AGUA.win] / 2)} c/u</small></td></tr>`).join("")}</table>`
+        : `<div class="note" style="margin-top:6px">No apareció ningún Airbnb que cumpla (cocina, a ≤3 cuadras de la playa, ★ 4,8+) para estas fechas.</div>`}
+    </div>`;
+  }).join("");
+  document.querySelectorAll("#aguaZones .bzone").forEach((el) => el.addEventListener("click", (e) => {
+    if (e.target.closest("a")) return;
+    const row = e.target.closest("tr.click");
+    if (row) { selectAgua(row.dataset.id, true); return; }
+    const z = B_ZONES.find((x) => x.id === el.dataset.zone);
+    map.flyTo(z.center, z.zoom, { duration: 0.8 });
+    if (isMobile()) window.scrollTo({ top: 0, behavior: "smooth" });
+  }));
+}
+
+function selectAgua(id, fly) {
+  AGUA.sel = id;
+  drawAgua();
+  const l = B_LISTINGS.find((x) => x.id === id);
+  if (fly) { map.flyTo([l.lat, l.lng], 16, { duration: 0.8 }); if (isMobile()) window.scrollTo({ top: 0, behavior: "smooth" }); }
+  AGUA.houses.eachLayer((m) => { const ll = m.getLatLng(); if (ll.lat === l.lat && ll.lng === l.lng) m.openPopup(); });
+  if (!fly) document.getElementById(`brow-${id}`)?.scrollIntoView({ behavior: "smooth", block: isMobile() ? "start" : "nearest" });
+}
+
+document.querySelectorAll("#aguaWin button").forEach((b) => b.addEventListener("click", () => {
+  AGUA.win = b.dataset.win; AGUA.sel = null;
+  document.querySelectorAll("#aguaWin button").forEach((x) => x.classList.toggle("on", x === b));
+  drawAgua();
+}));
+
 function setTab(tab) {
   state.tab = tab;
   document.querySelectorAll("#tabs button").forEach((b) => b.classList.toggle("on", b.dataset.tab === tab));
   if (isMobile()) window.scrollTo({ top: 0, behavior: "smooth" });
   document.getElementById("tab-compare").hidden = tab !== "compare";
+  document.getElementById("tab-agua").hidden = tab !== "agua";
+  if (tab !== "agua") AGUA.layer.remove();
   for (const key of Object.keys(GUIDES)) {
     document.getElementById(`tab-${key}`).hidden = tab !== key;
     if (key !== tab) GUIDES[key].layer.remove();
   }
-  if (GUIDES[tab]) {
+  if (tab === "agua" || GUIDES[tab]) {
     Object.values(layers).forEach((l) => l.clearLayers());
     legend.remove();
-    GUIDES[tab].layer.addTo(map);
+    (tab === "agua" ? AGUA : GUIDES[tab]).layer.addTo(map);
     render();
-    map.fitBounds(GUIDES[tab].bounds, { padding: [20, 20] });
+    map.fitBounds(tab === "agua" ? AGUA.bounds : GUIDES[tab].bounds, { padding: [20, 20] });
   } else {
     legend.addTo(map);
     render();
