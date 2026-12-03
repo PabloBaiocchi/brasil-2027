@@ -758,7 +758,10 @@ const LAGOS = {
     bus: "1001 directo desde el aeropuerto GIG (Terminal 2): 09:20, 11:20, 15:20 y 19:20 · 3 h 54–4 h 24 · R$ 119,95 + tasas. Desde la Rodoviária Novo Rio: 9 a 15 por día, 3 h 10–4 h 15, R$ 92–177 según clase.",
     shuttle: "Compartido: R$ 147–380 por persona (3–5 h). Privado: desde R$ 490–600 por auto, o Kiwitaxi desde US$ 128 (2 h 30–3 h).",
     car: "178 km (~3 h) desde GIG.",
-    carVerdict: { label: "Depende", color: "#d99a00", text: "Sirve para ir a Ferradura, Geribá o João Fernandes, pero un Uber sale R$ 15–22 y estacionar en enero es difícil (R$ 4,80 por hora en la calle; varios Airbnbs no tienen cochera)." },
+    carCase: { label: "No por plata", color: "#d64545",
+      noCar: { brl: [210, 308], text: "un Uber de ida y vuelta por día a una playa fuera del centro (14 viajes a R$ 15–22)" },
+      carOnly: { brl: 134, text: "estacionar en la calle unas 4 h por día a R$ 4,80 la hora" },
+      buys: "horarios libres y no esperar Uber en temporada alta." },
     info: ["Paseo en goleta: R$ 80–95 por persona (2 h 30–3 h) + R$ 4 de embarque.", "No hay tasa de entrada para visitantes (el proyecto se archivó en noviembre de 2025). Estacionar en la calle: R$ 4,80 por hora.", "Para moverse: Uber R$ 15–22, vans R$ 5, taxi acuático R$ 20–30 por persona."],
     stays: {
       early: [
@@ -786,7 +789,10 @@ const LAGOS = {
     bus: "1001 directo desde GIG: 07:50 y 13:20 (para en São Pedro da Aldeia y Cabo Frio) · ~4 h 40 · R$ 82,09. Desde la Rodoviária Novo Rio: ~20 por día, 3 h 15–4 h, R$ 82–200 según clase.",
     shuttle: "Compartido OPC Tour: R$ 180 por persona (salidas de GIG 09:00, 11:00, 15:30, 18:30 y 21:30; 3 h 30–4 h 30). Privado: Kiwitaxi desde US$ 112 por auto.",
     car: "169 km (~2 h 40) desde GIG. Desde agosto de 2026 no pueden entrar autos particulares al Pontal do Atalaia.",
-    carVerdict: { label: "No conviene", color: "#d64545", text: "El pueblo es chico, los barcos salen de la Praia dos Anjos y al Pontal do Atalaia igual hay que ir en taxi (R$ 20 por persona por tramo): el auto queda estacionado casi toda la semana." },
+    carCase: { label: "No", color: "#d64545",
+      noCar: { brl: [56, 56], text: "el micro municipal (R$ 2) ida y vuelta todos los días, para los dos" },
+      carOnly: { brl: 0, text: "" },
+      buys: "casi nada. Al Pontal do Atalaia igual hay que ir en taxi (R$ 20 por persona por tramo) porque no entran autos particulares, y los barcos salen de la Praia dos Anjos, en el pueblo." },
     info: ["Paseo en barco desde la Praia dos Anjos: 3 h 30–4 h 30, R$ 60–180 por persona + R$ 15 de tasa de marina (efectivo o Pix).", "Pontal do Atalaia: taxi registrado R$ 20 por persona por tramo; las apps solo dejan y levantan.", "La Marina decide cada día si los barcos pueden desembarcar en la Ilha do Farol."],
     stays: {
       early: [
@@ -813,7 +819,10 @@ const LAGOS = {
     bus: "1001 directo desde GIG: 07:50, 10:40 y 13:20 · 3 h 40–4 h 10 · R$ 76–78. Desde la Rodoviária Novo Rio: decenas por día, 2 h 40–3 h 30, R$ 74–135.",
     shuttle: "Compartido OPC Tour: R$ 180 por persona (3–4 h). Privado: Kiwitaxi desde US$ 112 por auto (~2 h 10).",
     car: "165 km (~2 h 10) desde GIG.",
-    carVerdict: { label: "Conviene", color: "#2e9e5b", text: "Es la mejor base con auto: Arraial queda a 20 min y Búzios a 40, y no dependen de los micros urbanos (R$ 8,35, muy llenos en enero)." },
+    carCase: { label: "Solo por comodidad", color: "#d99a00",
+      noCar: { brl: [134, 134], text: "4 excursiones (2 a Búzios y 2 a Arraial) en micro Salineira, a R$ 8,35 por persona por tramo" },
+      carOnly: { brl: 58, text: "estacionar unas 6 h en Búzios en esas excursiones, a R$ 4,80 la hora" },
+      buys: "salir y volver a la hora que quieran y evitar los micros urbanos, muy llenos en enero." },
     info: ["El aeropuerto de Cabo Frio (CFB) está a 10–15 min del centro (estimado).", "Micros Salineira entre ciudades: R$ 8,35 (línea 165 Búzios–Cabo Frio, línea 150 Cabo Frio–Arraial).", "No hay playas de la lista con alojamientos aptos en Praia das Conchas; se concentran en Forte, Dunas/Braga y Peró."],
     stays: {
       early: [
@@ -903,6 +912,16 @@ function lagosCost(town, win) {
   return { flight, bus, stay: rec.price, perPerson, total: perPerson * 2, fuel, tolls, rental, rentalLow, car, perPersonCar, totalCar: perPersonCar * 2, extraLow: (rentalLow + fuel + tolls) / 2 - bus };
 }
 
+function carWhy(k) {
+  const t = LAGOS[k], cc = t.carCase, c = lagosCost(k, "early");
+  const extra = c.car - 2 * c.bus;
+  const parking = Math.round(cc.carOnly.brl / BRL_USD);
+  const [saveLo, saveHi] = cc.noCar.brl.map((b) => Math.round(b / BRL_USD));
+  const netLo = extra + parking - saveHi, netHi = extra + parking - saveLo;
+  const range = (a, b) => (a === b ? usd(a) : `${usd(a)}–${b.toLocaleString("es-AR")}`);
+  return `<b style="color:${cc.color}">${t.name}: ${cc.label}.</b> El auto cuesta ${usd(extra)} más que el micro desde Rio, para los dos (${usd(c.car)} contra ${usd(2 * c.bus)})${parking ? `, más ~${usd(parking)} de ${cc.carOnly.text}` : ""}. Sin auto gastarían ~${range(saveLo, saveHi)} en ${cc.noCar.text}. <b>Balance: el auto sale ~${range(netLo, netHi)} más.</b> Lo que compra: ${cc.buys}`;
+}
+
 function lagosHead() {
   const W = { early: "Principios de enero", late: "Fines de enero" };
   const gig = GATEWAYS.GIG, cfb = GATEWAYS.CFB;
@@ -919,7 +938,7 @@ function lagosHead() {
         <div class="rows">
           <div><span>Micro</span><span>${t.bus}</span></div>
           <div><span>Transfer</span><span>${t.shuttle}</span></div>
-          <div><span>Auto</span><span>${t.car} Costo para la semana: ~${usd(lagosCost(k, "early").car)} por pareja (alquiler, nafta y peajes). <b style="color:${t.carVerdict.color}">${t.carVerdict.label}:</b> ${t.carVerdict.text}</span></div>
+          <div><span>Auto</span><span>${t.car} ${carWhy(k)}</span></div>
         </div>
         <h4>ℹ️ Para saber</h4>
         <ul class="info">${t.info.map((x) => `<li>${x}</li>`).join("")}</ul>
@@ -940,12 +959,16 @@ function lagosHead() {
     <h2>🚌 vs 🚗 ¿Micro o auto?</h2>
     <table class="gwtable"><tr><th>Destino</th><th></th><th>${fmtRange(gig.early.d1, gig.early.d2)}</th><th>${fmtRange(gig.late.d1, gig.late.d2)}</th></tr>
       ${Object.keys(LAGOS).map((k) => {
-        const e = lagosCost(k, "early"), l = lagosCost(k, "late"), v = LAGOS[k].carVerdict;
+        const e = lagosCost(k, "early"), l = lagosCost(k, "late"), v = LAGOS[k].carCase;
         const cell = (pp, tot) => `<b>${usd(pp)}</b> p/p<small>${usd(tot)} para 2</small>`;
         return `<tr><td rowspan="2">${LAGOS[k].name}<small style="color:${v.color};font-weight:700">Auto: ${v.label}</small></td><td>🚌 Micro</td><td>${cell(e.perPerson, e.total)}</td><td>${cell(l.perPerson, l.total)}</td></tr>
           <tr><td>🚗 Auto</td><td>${cell(e.perPersonCar, e.totalCar)}<small>+${usd(e.perPersonCar - e.perPerson)} p/p</small></td><td>${cell(l.perPersonCar, l.totalCar)}<small>+${usd(l.perPersonCar - l.perPerson)} p/p</small></td></tr>`;
       }).join("")}
     </table>
+    <h4>¿Por qué ese veredicto?</h4>
+    <div class="note" style="margin-top:0"><b>Por plata, el auto no se paga en ninguno de los tres</b>: cuesta unos US$ 200–240 más que el micro para los dos, y lo que reemplaza (Uber, micros locales) sale US$ 10–55 en la semana. Solo conviene si valoran la comodidad más que esa diferencia.</div>
+    <ul class="info">${Object.keys(LAGOS).map((k) => `<li>${carWhy(k)}</li>`).join("")}</ul>
+    <div class="note">Los viajes sin auto son un supuesto de uso, indicado en cada caso. Precios de Uber, micros locales y estacionamiento: guías locales y Salineira, consultados el 3/12/2026.</div>
     <div class="note">Las dos opciones incluyen el vuelo a GIG y la mitad del Airbnb recomendado. <b>Micro:</b> 1001 directo desde GIG, ida y vuelta (sin tasas de reserva). <b>Auto</b> (por pareja, 7 días, dividido entre dos): alquiler ${usd(lagosCost("buzios", "early").rental)} (promedio de enero en el aeropuerto, US$ 34 por día; desde ~${usd(lagosCost("buzios", "early").rentalLow)} si consiguen un económico a R$ 99 por día) + nafta US$ 42–49 (440–510 km a 12 km/l y R$ 6,50/l) + peajes ${usd(lagosCost("buzios", "early").tolls)}. Con el alquiler más barato, el auto suma solo ~US$ 45–65 por persona más que el micro. Son promedios, no cotizaciones para estas fechas exactas.</div>
     <div class="pc" style="margin-top:8px"><ul class="pros"><li>No dependen de los horarios del micro (el de las 13:20 queda justo con el vuelo de las 12:45)</li><li>Pueden visitar los tres pueblos y las playas alejadas</li><li>Ahorran Uber, taxis y micros urbanos</li></ul><ul class="cons"><li>No se recomienda manejar de noche (tramos sin luz): con el vuelo de las 22:10 conviene dormir en Rio</li><li>Estacionar en Búzios y Arraial en enero es difícil</li><li>Tránsito pesado viernes a la tarde, domingos y el Festival de Verão (15–17 ene)</li></ul></div>
     <div class="note"><b>Requisitos:</b> la licencia argentina vale en Brasil hasta 180 días, junto con DNI o pasaporte y el comprobante de entrada al país. Tolerancia cero al alcohol (multa de R$ 2.934,70). Las locadoras suelen pedir tarjeta de crédito a nombre de quien maneja.</div>
