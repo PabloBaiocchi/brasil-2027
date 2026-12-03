@@ -88,6 +88,7 @@
   .gwtable { width: 100%; margin-top: 6px; font-size: 12px; }
   .gwtable th, .gwtable td { padding: 4px 4px; text-align: left; white-space: normal; }
   .gwtable td:first-child { font-weight: 600; color: var(--ink); }
+  .gwtable small { display: block; color: var(--muted); }
   .tabs { overflow-x: auto; scrollbar-width: none; }
   .tabs button { white-space: nowrap; }
   .lg h2 { font-size: 15px; margin: 18px 0 6px; }
@@ -744,9 +745,12 @@ const NE_OPTIONS = [
 
 // ---------- Región de los Lagos (Búzios, Arraial do Cabo, Cabo Frio) ----------
 const BRL_USD = 5.59;
+// Auto: promedio de enero en GIG (Cheapflights, US$ 34/día); económico desde R$ 99/día (Mundi); nafta R$ 6,50/l (ANP, Rio, nov. 2026);
+// peajes de días de semana: Via Lagos R$ 18,40 por sentido + puente Rio–Niterói R$ 6,60.
+const CAR = { dayUSD: 34, dayLowBRL: 99, days: 7, kmPerL: 12, fuelBRL: 6.5, tollBRL: 2 * 18.4 + 6.6 };
 const LAGOS = {
   buzios: {
-    name: "Búzios", color: "#db2777", busBRL: 119.95,
+    name: "Búzios", color: "#db2777", busBRL: 119.95, carKm: 506,
     photo: { src: "https://upload.wikimedia.org/wikipedia/commons/a/aa/Vista_da_Praia_de_Jo%C3%A3o_Fernandes%2C_Arma%C3%A7%C3%A3o_de_B%C3%BAzios%2C_RJ%2C_Brasil.jpg", page: "https://commons.wikimedia.org/wiki/File:Vista_da_Praia_de_Jo%C3%A3o_Fernandes,_Arma%C3%A7%C3%A3o_de_B%C3%BAzios,_RJ,_Brasil.jpg", by: "Yasmin Rollemberg", lic: "CC BY-SA 4.0" },
     desc: "La más sofisticada de las tres: una península con más de 20 playas, la Rua das Pedras llena de restaurantes y bares, y la Orla Bardot. Ideal para combinar playa con salidas.",
     pros: ["Mucha variedad de playas a pocos minutos", "La mejor gastronomía y vida nocturna de la zona", "Agua más templada que en Arraial"],
@@ -754,6 +758,7 @@ const LAGOS = {
     bus: "1001 directo desde el aeropuerto GIG (Terminal 2): 09:20, 11:20, 15:20 y 19:20 · 3 h 54–4 h 24 · R$ 119,95 + tasas. Desde la Rodoviária Novo Rio: 9 a 15 por día, 3 h 10–4 h 15, R$ 92–177 según clase.",
     shuttle: "Compartido: R$ 147–380 por persona (3–5 h). Privado: desde R$ 490–600 por auto, o Kiwitaxi desde US$ 128 (2 h 30–3 h).",
     car: "178 km (~3 h) desde GIG.",
+    carVerdict: { label: "Depende", color: "#d99a00", text: "Sirve para ir a Ferradura, Geribá o João Fernandes, pero un Uber sale R$ 15–22 y estacionar en enero es difícil (R$ 4,80 por hora en la calle; varios Airbnbs no tienen cochera)." },
     info: ["Paseo en goleta: R$ 80–95 por persona (2 h 30–3 h) + R$ 4 de embarque.", "No hay tasa de entrada para visitantes (el proyecto se archivó en noviembre de 2025). Estacionar en la calle: R$ 4,80 por hora.", "Para moverse: Uber R$ 15–22, vans R$ 5, taxi acuático R$ 20–30 por persona."],
     stays: {
       early: [
@@ -773,7 +778,7 @@ const LAGOS = {
     recNote: { late: "Recomendado Palima Geribá aunque no es el más barato: Geribá dio apta en todas las muestras del INEA y las playas del centro, no." },
   },
   arraial: {
-    name: "Arraial do Cabo", color: "#0891b2", busBRL: 82.09,
+    name: "Arraial do Cabo", color: "#0891b2", busBRL: 82.09, carKm: 438,
     photo: { src: "https://upload.wikimedia.org/wikipedia/commons/e/ec/Praia_do_Forno_em_Arraial_do_Cabo.jpg", page: "https://commons.wikimedia.org/wiki/File:Praia_do_Forno_em_Arraial_do_Cabo.jpg", by: "Igorfirebolt", lic: "CC BY-SA 4.0" },
     desc: "El agua más transparente de la costa, el \"Caribe brasileño\": las Prainhas do Pontal do Atalaia, la Praia do Forno y el paseo en barco a la Ilha do Farol. Pueblo más simple y relajado.",
     pros: ["Agua turquesa y muy clara", "Paseo en barco imperdible", "Más barata que Búzios"],
@@ -781,6 +786,7 @@ const LAGOS = {
     bus: "1001 directo desde GIG: 07:50 y 13:20 (para en São Pedro da Aldeia y Cabo Frio) · ~4 h 40 · R$ 82,09. Desde la Rodoviária Novo Rio: ~20 por día, 3 h 15–4 h, R$ 82–200 según clase.",
     shuttle: "Compartido OPC Tour: R$ 180 por persona (salidas de GIG 09:00, 11:00, 15:30, 18:30 y 21:30; 3 h 30–4 h 30). Privado: Kiwitaxi desde US$ 112 por auto.",
     car: "169 km (~2 h 40) desde GIG. Desde agosto de 2026 no pueden entrar autos particulares al Pontal do Atalaia.",
+    carVerdict: { label: "No conviene", color: "#d64545", text: "El pueblo es chico, los barcos salen de la Praia dos Anjos y al Pontal do Atalaia igual hay que ir en taxi (R$ 20 por persona por tramo): el auto queda estacionado casi toda la semana." },
     info: ["Paseo en barco desde la Praia dos Anjos: 3 h 30–4 h 30, R$ 60–180 por persona + R$ 15 de tasa de marina (efectivo o Pix).", "Pontal do Atalaia: taxi registrado R$ 20 por persona por tramo; las apps solo dejan y levantan.", "La Marina decide cada día si los barcos pueden desembarcar en la Ilha do Farol."],
     stays: {
       early: [
@@ -799,7 +805,7 @@ const LAGOS = {
     recNote: { late: "Praia Grande tiene agua más fría y con olas; la Prainha es más calma para nadar." },
   },
   cabofrio: {
-    name: "Cabo Frio", color: "#ea580c", busBRL: 76.24,
+    name: "Cabo Frio", color: "#ea580c", busBRL: 76.24, carKm: 480,
     photo: { src: WM + "8/80/PlayaForteSaoMateo1-CaboFrio-Brasil-feb2016.jpg/960px-PlayaForteSaoMateo1-CaboFrio-Brasil-feb2016.jpg", page: "https://commons.wikimedia.org/wiki/File:PlayaForteSaoMateo1-CaboFrio-Brasil-feb2016.jpg", by: "Ezarate", lic: "CC BY-SA 3.0" },
     desc: "La ciudad más grande de la región: Praia do Forte de arena blanquísima, dunas, el canal de Itajuru y precios más bajos. Buena base para visitar Arraial (20 min) y Búzios (40 min).",
     pros: ["La más barata y con más servicios", "Praia do Forte: enorme y de arena muy blanca", "Base intermedia: Arraial a 20 min y Búzios a 40 min"],
@@ -807,6 +813,7 @@ const LAGOS = {
     bus: "1001 directo desde GIG: 07:50, 10:40 y 13:20 · 3 h 40–4 h 10 · R$ 76–78. Desde la Rodoviária Novo Rio: decenas por día, 2 h 40–3 h 30, R$ 74–135.",
     shuttle: "Compartido OPC Tour: R$ 180 por persona (3–4 h). Privado: Kiwitaxi desde US$ 112 por auto (~2 h 10).",
     car: "165 km (~2 h 10) desde GIG.",
+    carVerdict: { label: "Conviene", color: "#2e9e5b", text: "Es la mejor base con auto: Arraial queda a 20 min y Búzios a 40, y no dependen de los micros urbanos (R$ 8,35, muy llenos en enero)." },
     info: ["El aeropuerto de Cabo Frio (CFB) está a 10–15 min del centro (estimado).", "Micros Salineira entre ciudades: R$ 8,35 (línea 165 Búzios–Cabo Frio, línea 150 Cabo Frio–Arraial).", "No hay playas de la lista con alojamientos aptos en Praia das Conchas; se concentran en Forte, Dunas/Braga y Peró."],
     stays: {
       early: [
@@ -886,8 +893,14 @@ function lagosCost(town, win) {
   const rec = t.stays[win].find((s) => s.rec);
   const flight = GATEWAYS.GIG[win].price;
   const bus = Math.round((2 * t.busBRL) / BRL_USD);
+  const fuel = Math.round((t.carKm / CAR.kmPerL) * CAR.fuelBRL / BRL_USD);
+  const tolls = Math.round(CAR.tollBRL / BRL_USD);
+  const rental = CAR.dayUSD * CAR.days;
+  const rentalLow = Math.round((CAR.dayLowBRL * CAR.days) / BRL_USD);
+  const car = rental + fuel + tolls;
   const perPerson = flight + bus + rec.price / 2;
-  return { flight, bus, stay: rec.price, perPerson, total: perPerson * 2 };
+  const perPersonCar = flight + car / 2 + rec.price / 2;
+  return { flight, bus, stay: rec.price, perPerson, total: perPerson * 2, fuel, tolls, rental, rentalLow, car, perPersonCar, totalCar: perPersonCar * 2, extraLow: (rentalLow + fuel + tolls) / 2 - bus };
 }
 
 function lagosHead() {
@@ -906,7 +919,7 @@ function lagosHead() {
         <div class="rows">
           <div><span>Micro</span><span>${t.bus}</span></div>
           <div><span>Transfer</span><span>${t.shuttle}</span></div>
-          <div><span>Auto</span><span>${t.car}</span></div>
+          <div><span>Auto</span><span>${t.car} Costo para la semana: ~${usd(lagosCost(k, "early").car)} por pareja (alquiler, nafta y peajes). <b style="color:${t.carVerdict.color}">${t.carVerdict.label}:</b> ${t.carVerdict.text}</span></div>
         </div>
         <h4>ℹ️ Para saber</h4>
         <ul class="info">${t.info.map((x) => `<li>${x}</li>`).join("")}</ul>
@@ -924,11 +937,18 @@ function lagosHead() {
     </table>
     <div class="note">Volar a <b>Rio (GIG)</b> sale US$ 240–290 menos por persona que a <b>Cabo Frio (CFB)</b>, pero suma 2 h 10–4 h 30 de ruta. CFB está a 15 min de Arraial y a ~50 min de Búzios; el directo de Aerolíneas (US$ 950, 28 ene–4 feb) ahorra todo el viaje por tierra.</div>
     <div class="note"><b>Ojo con los horarios:</b> el vuelo más barato de principios de enero llega a GIG a las 12:45; el micro directo de las 13:20 a Arraial y Cabo Frio queda muy justo, el de las 15:20 a Búzios es cómodo. El de fines de enero llega a las 22:10, cuando ya no hay micros directos: transfer privado (US$ 112–128 por auto) o una noche en Rio. El de AEP de las 15:57 (US$ 2 más) llega a las 18:55 y permite tomar micros desde la Rodoviária Novo Rio (salen hasta ~21:30 a Búzios y hasta ~23:58 a Arraial).</div>
-    <h2>💵 Cuánto sale (vuelo a GIG + micro ida y vuelta + Airbnb recomendado)</h2>
-    <table class="gwtable"><tr><th>Destino</th><th>${fmtRange(gig.early.d1, gig.early.d2)}</th><th>${fmtRange(gig.late.d1, gig.late.d2)}</th></tr>
-      ${Object.keys(LAGOS).map((k) => { const e = lagosCost(k, "early"), l = lagosCost(k, "late"); return `<tr><td>${LAGOS[k].name}</td><td><b>${usd(e.perPerson)}</b> p/p<br><small>${usd(e.total)} para 2</small></td><td><b>${usd(l.perPerson)}</b> p/p<br><small>${usd(l.total)} para 2</small></td></tr>`; }).join("")}
+    <h2>🚌 vs 🚗 ¿Micro o auto?</h2>
+    <table class="gwtable"><tr><th>Destino</th><th></th><th>${fmtRange(gig.early.d1, gig.early.d2)}</th><th>${fmtRange(gig.late.d1, gig.late.d2)}</th></tr>
+      ${Object.keys(LAGOS).map((k) => {
+        const e = lagosCost(k, "early"), l = lagosCost(k, "late"), v = LAGOS[k].carVerdict;
+        const cell = (pp, tot) => `<b>${usd(pp)}</b> p/p<small>${usd(tot)} para 2</small>`;
+        return `<tr><td rowspan="2">${LAGOS[k].name}<small style="color:${v.color};font-weight:700">Auto: ${v.label}</small></td><td>🚌 Micro</td><td>${cell(e.perPerson, e.total)}</td><td>${cell(l.perPerson, l.total)}</td></tr>
+          <tr><td>🚗 Auto</td><td>${cell(e.perPersonCar, e.totalCar)}<small>+${usd(e.perPersonCar - e.perPerson)} p/p</small></td><td>${cell(l.perPersonCar, l.totalCar)}<small>+${usd(l.perPersonCar - l.perPerson)} p/p</small></td></tr>`;
+      }).join("")}
     </table>
-    <div class="note">Por persona = vuelo + micro 1001 directo desde GIG ida y vuelta (sin tasas de reserva) + la mitad del Airbnb recomendado. No incluye traslados locales, paseos ni un transfer privado si llegan de noche.</div>
+    <div class="note">Las dos opciones incluyen el vuelo a GIG y la mitad del Airbnb recomendado. <b>Micro:</b> 1001 directo desde GIG, ida y vuelta (sin tasas de reserva). <b>Auto</b> (por pareja, 7 días, dividido entre dos): alquiler ${usd(lagosCost("buzios", "early").rental)} (promedio de enero en el aeropuerto, US$ 34 por día; desde ~${usd(lagosCost("buzios", "early").rentalLow)} si consiguen un económico a R$ 99 por día) + nafta US$ 42–49 (440–510 km a 12 km/l y R$ 6,50/l) + peajes ${usd(lagosCost("buzios", "early").tolls)}. Con el alquiler más barato, el auto suma solo ~US$ 45–65 por persona más que el micro. Son promedios, no cotizaciones para estas fechas exactas.</div>
+    <div class="pc" style="margin-top:8px"><ul class="pros"><li>No dependen de los horarios del micro (el de las 13:20 queda justo con el vuelo de las 12:45)</li><li>Pueden visitar los tres pueblos y las playas alejadas</li><li>Ahorran Uber, taxis y micros urbanos</li></ul><ul class="cons"><li>No se recomienda manejar de noche (tramos sin luz): con el vuelo de las 22:10 conviene dormir en Rio</li><li>Estacionar en Búzios y Arraial en enero es difícil</li><li>Tránsito pesado viernes a la tarde, domingos y el Festival de Verão (15–17 ene)</li></ul></div>
+    <div class="note"><b>Requisitos:</b> la licencia argentina vale en Brasil hasta 180 días, junto con DNI o pasaporte y el comprobante de entrada al país. Tolerancia cero al alcohol (multa de R$ 2.934,70). Las locadoras suelen pedir tarjeta de crédito a nombre de quien maneja.</div>
     <div class="weather wet">Clima: INMET y MetSul esperan lluvias por encima de lo normal en partes del estado de Rio en diciembre por El Niño; no hay pronóstico específico para la región en enero. La Región de los Lagos es de las zonas más secas del estado (normal de enero: ~104 mm y ~8 días de lluvia, máximas de ~31 °C).</div>
     <h2>🗺️ Las tres opciones</h2>
     ${towns}`;
