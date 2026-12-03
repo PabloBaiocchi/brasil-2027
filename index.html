@@ -67,7 +67,6 @@
   .tabs { display: flex; gap: 4px; margin: 8px 0 12px; border-bottom: 1px solid var(--line); }
   .tabs button { border: 0; background: none; padding: 8px 12px; font: inherit; font-weight: 600; color: var(--muted); border-bottom: 3px solid transparent; margin-bottom: -1px; cursor: pointer; }
   .tabs button.on { color: var(--accent); border-bottom-color: var(--accent); }
-  :root { --isla: #0f766e; --sur: #3b6fd8; --norte: #c2410c; }
   .fcard { border: 1px solid var(--line); border-radius: 12px; overflow: hidden; margin-bottom: 14px; cursor: pointer; background: #fff; }
   .fcard.sel { outline: 3px solid var(--accent); outline-offset: -1px; }
   .fcard .ph { position: relative; aspect-ratio: 16 / 9; background: #e5e7eb; }
@@ -78,7 +77,6 @@
   .fcard .meta { color: var(--muted); font-size: 12.5px; margin-top: 2px; }
   .fcard p { margin: 6px 0 8px; font-size: 13.5px; }
   .ztag { display: inline-block; font-size: 11px; font-weight: 600; padding: 1px 7px; border-radius: 10px; margin-left: 4px; vertical-align: middle; color: #fff; }
-  .ztag.isla { background: var(--isla); } .ztag.sur { background: var(--sur); } .ztag.norte { background: var(--norte); }
   .pc { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; font-size: 12.5px; }
   .pc ul { margin: 0; padding: 0; list-style: none; }
   .pc li { margin: 2px 0; padding-left: 16px; text-indent: -16px; }
@@ -87,7 +85,9 @@
   .credit { font-size: 11px; color: var(--muted); margin-top: 8px; }
   .quoted { display: inline-block; background: #e6f2f0; color: var(--accent); font-size: 12px; padding: 2px 8px; border-radius: 10px; margin-top: 6px; }
   .fnum { display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; border-radius: 50%; color: #fff; font-weight: 700; font-size: 12px; border: 2px solid #fff; box-shadow: 0 1px 4px rgba(0,0,0,.4); transform: translate(-50%, -50%); }
-  .fnum.isla { background: var(--isla); } .fnum.sur { background: var(--sur); } .fnum.norte { background: var(--norte); }
+  .gwtable { width: 100%; margin-top: 6px; font-size: 12px; }
+  .gwtable th, .gwtable td { padding: 4px 4px; text-align: left; white-space: normal; }
+  .gwtable td:first-child { font-weight: 600; color: var(--ink); }
   .fnum.sel { outline: 3px solid var(--ink); }
   @media (max-width: 900px) {
     html, body { height: auto; }
@@ -117,6 +117,7 @@
     <nav class="tabs" id="tabs">
       <button data-tab="compare" class="on">Comparativo</button>
       <button data-tab="fln">Desde Floripa</button>
+      <button data-tab="ne">Nordeste</button>
     </nav>
     <section id="tab-compare">
     <div class="sub">Desde Buenos Aires · 7 noches · 2 personas · vuelos ida y vuelta · fechas elegidas por el pasaje más barato · precios vistos el 2/12/2026 (USD)</div>
@@ -149,13 +150,17 @@
     <section id="tab-fln" hidden>
       <div class="sub" id="flnHead"></div>
       <div class="weather wet" style="margin:0 0 12px">Pronóstico El Niño: el sur viene más lluvioso de lo normal (INMET/MetSul). Conviene reservar con cancelación flexible.</div>
-      <div class="controls">
-        <label class="chk"><input type="checkbox" data-zone="isla" checked> Isla de Florianópolis</label>
-        <label class="chk"><input type="checkbox" data-zone="sur" checked> Continente sur</label>
-        <label class="chk"><input type="checkbox" data-zone="norte" checked> Continente norte</label>
-      </div>
+      <div class="controls" id="flnZones"></div>
       <div id="flnList"></div>
       <div class="foot">Tiempos aproximados en auto desde el aeropuerto de Florianópolis (FLN), sin tránsito; en enero pueden duplicarse. Fotos: Wikimedia Commons, con autor y licencia en cada tarjeta.</div>
+    </section>
+
+    <section id="tab-ne" hidden>
+      <div class="sub" id="neHead"></div>
+      <div class="weather dry" style="margin:0 0 12px">Pronóstico El Niño: el Nordeste viene más seco de lo normal (INMET/MetSul). Buenas chances de playa.</div>
+      <div class="controls" id="neZones"></div>
+      <div id="neList"></div>
+      <div class="foot">Tiempos aproximados en auto (o lancha, donde se indica) desde el aeropuerto de cada zona. Las opciones con precio también están en "Comparativo". Fotos: Wikimedia Commons, con autor y licencia en cada tarjeta.</div>
     </section>
   </aside>
   <div id="map"></div>
@@ -448,12 +453,11 @@ function select(id, pan) {
 }
 
 function render() {
-  if (state.tab === "fln") { drawFln(); return; }
+  if (GUIDES[state.tab]) { drawGuide(state.tab); return; }
   drawTable(); drawMap(); drawDetail();
 }
 
-// ---------- pestaña "Desde Floripa" ----------
-const ZONES = { isla: "Isla", sur: "Continente sur", norte: "Continente norte" };
+// ---------- pestañas de guía ("Desde Floripa", "Nordeste") ----------
 const WM = "https://thumb.wikimedia.org/wikipedia/commons/thumb/";
 const FLN_OPTIONS = [
   { id: "lagoa", name: "Lagoa da Conceição", zone: "isla", lat: -27.603, lng: -48.467, time: "~25 min",
@@ -552,31 +556,225 @@ const FLN_OPTIONS = [
     cons: ["Urbano y muy lleno", "Los edificios dan sombra a la playa a la tarde", "Poco romántico"],
     photo: { src: WM + "a/a4/Orla_da_Praia_Central%2C_Balne%C3%A1rio_Cambori%C3%BA_SC.JPG/960px-Orla_da_Praia_Central%2C_Balne%C3%A1rio_Cambori%C3%BA_SC.JPG", page: "https://commons.wikimedia.org/wiki/File:Orla_da_Praia_Central,_Balne%C3%A1rio_Cambori%C3%BA_SC.JPG", by: "HVL", lic: "CC BY 4.0" } },
 ];
-const BRAZIL_BOUNDS = [[-35.5, -59], [-1.5, -31.5]];
-const FLN_BOUNDS = [[-28.70, -48.95], [-26.95, -48.35]];
-const flnLayer = L.layerGroup();
-state.tab = "compare";
-state.flnZones = new Set(["isla", "sur", "norte"]);
-state.flnSel = null;
 
-function drawFln() {
-  const g = GATEWAYS.FLN;
-  document.getElementById("flnHead").innerHTML =
-    `Todas estas opciones usan el mismo vuelo: ida y vuelta Buenos Aires ↔ Florianópolis desde <b>${usd(g.early.price)}</b> p/p (${fmtRange(g.early.d1, g.early.d2)}) o <b>${usd(g.late.price)}</b> p/p (${fmtRange(g.late.d1, g.late.d2)}), JetSMART directo de 2 h.`;
-  const shown = FLN_OPTIONS.filter((o) => state.flnZones.has(o.zone));
-  flnLayer.clearLayers();
-  L.marker([GATEWAYS.FLN.lat, GATEWAYS.FLN.lng], { icon: L.divIcon({ className: "", html: `<span class="plane">✈ FLN</span>` }), zIndexOffset: 500 })
-    .bindPopup("<b>Aeropuerto de Florianópolis (FLN)</b>").addTo(flnLayer);
-  document.getElementById("flnList").innerHTML = shown.map((o) => {
-    const n = FLN_OPTIONS.indexOf(o) + 1;
+const NE_OPTIONS = [
+  // Salvador (SSA)
+  { id: "boipeba", name: "Boipeba", zone: "SSA", gw: "SSA", lat: -13.567, lng: -38.931, time: "4–5 h (o ~30 min en avioneta)", priced: "boipeba",
+    desc: "Isla sin autos con playas de cocoteros y piscinas naturales en Moreré; uno de los secretos mejor guardados de Bahía.",
+    pros: ["Muy tranquila y auténtica", "Piscinas naturales en Moreré", "Sin autos ni edificios"],
+    cons: ["Viaje largo desde Salvador (ferry + micro + lancha)", "Pocos cajeros y servicios", "Alojamiento simple en su mayoría"],
+    photo: { src: WM + "6/6f/Ilha_de_Boipeba-23_%2851017591387%29.jpg/960px-Ilha_de_Boipeba-23_%2851017591387%29.jpg", page: "https://commons.wikimedia.org/wiki/File:Ilha_de_Boipeba-23_(51017591387).jpg", by: "Otávio Nogueira", lic: "CC BY 2.0" } },
+  { id: "morro", name: "Morro de São Paulo", zone: "SSA", gw: "SSA", lat: -13.378, lng: -38.913, time: "~2h30 en catamarán",
+    desc: "Isla sin autos con playas numeradas, piscinas naturales y la movida nocturna más famosa de la costa bahiana.",
+    pros: ["Fácil de llegar en catamarán", "Mucha oferta de restaurantes y fiestas", "Piscinas naturales en la Segunda y Tercera Praia"],
+    cons: ["Muy turístico y lleno en enero", "Catamarán movido (mareos)", "Tasa turística para entrar a la isla"],
+    photo: { src: WM + "2/2b/MARCIO_FILHO_SEGUNDA_PRAIA_MORRO_DE_S%C3%83O_PAULO_BAHIA_%2839166732230%29.jpg/960px-MARCIO_FILHO_SEGUNDA_PRAIA_MORRO_DE_S%C3%83O_PAULO_BAHIA_%2839166732230%29.jpg", page: "https://commons.wikimedia.org/wiki/File:MARCIO_FILHO_SEGUNDA_PRAIA_MORRO_DE_S%C3%83O_PAULO_BAHIA_(39166732230).jpg", by: "MTur Destinos", lic: "Dominio público" } },
+  { id: "praiadoforte", name: "Praia do Forte", zone: "SSA", gw: "SSA", lat: -12.579, lng: -38.001, time: "~1h",
+    desc: "Villa prolija con el Proyecto TAMAR de tortugas, capilla frente al mar y piletas naturales entre arrecifes.",
+    pros: ["Cerca del aeropuerto", "Tortugas y piscinas naturales", "Buena infraestructura y restaurantes"],
+    cons: ["Caro y bastante armado para turistas", "Mucha gente en enero"],
+    photo: { src: WM + "0/09/Praia_do_Forte-BA.jpg/960px-Praia_do_Forte-BA.jpg", page: "https://commons.wikimedia.org/wiki/File:Praia_do_Forte-BA.jpg", by: "Glauco Umbelino", lic: "CC BY 2.0" } },
+  { id: "imbassai", name: "Imbassaí", zone: "SSA", gw: "SSA", lat: -12.489, lng: -37.962, time: "~1h15",
+    desc: "Un río de agua dulce corre paralelo al mar, separado por una franja de arena: dos playas en una.",
+    pros: ["Muy tranquilo", "Río calmo y mar en el mismo lugar", "Posadas lindas y más baratas que Praia do Forte"],
+    cons: ["Poca vida nocturna", "Mar con oleaje"],
+    photo: { src: WM + "8/80/Imbassa%C3%AD%2C_Mata_de_S%C3%A3o_Jo%C3%A3o%2C_Bahia_-_2025-07-29_-_DSCN8597.jpg/960px-Imbassa%C3%AD%2C_Mata_de_S%C3%A3o_Jo%C3%A3o%2C_Bahia_-_2025-07-29_-_DSCN8597.jpg", page: "https://commons.wikimedia.org/wiki/File:Imbassa%C3%AD,_Mata_de_S%C3%A3o_Jo%C3%A3o,_Bahia_-_2025-07-29_-_DSCN8597.jpg", by: "Paulo SP", lic: "CC BY-SA 4.0" } },
+  { id: "barragrande", name: "Barra Grande (Península de Maraú)", zone: "SSA", gw: "SSA", lat: -13.888, lng: -38.960, time: "~4–5 h",
+    desc: "Pueblo de calles de arena con acceso a las piscinas naturales de Taipu de Fora.",
+    pros: ["Taipu de Fora, de las mejores piscinas naturales de Brasil", "Pueblo relajado con buenas posadas", "Lagunas y playas casi vírgenes cerca"],
+    cons: ["Llegar es largo (lancha desde Camamu o ruta de tierra)", "Caro para lo remoto", "Hay que moverse en 4x4 o cuatriciclo"],
+    photo: { src: WM + "a/af/Pen%C3%ADnsula_de_Mara%C3%BA_-_Praia_de_Barra_Grande_%2851042160093%29.jpg/960px-Pen%C3%ADnsula_de_Mara%C3%BA_-_Praia_de_Barra_Grande_%2851042160093%29.jpg", page: "https://commons.wikimedia.org/wiki/File:Pen%C3%ADnsula_de_Mara%C3%BA_-_Praia_de_Barra_Grande_(51042160093).jpg", by: "Otávio Nogueira", lic: "CC BY 2.0" } },
+  { id: "salvador", name: "Salvador (Porto da Barra)", zone: "SSA", gw: "SSA", lat: -13.004, lng: -38.533, time: "~40 min",
+    desc: "La ciudad más africana de Brasil: Pelourinho, música y playas urbanas como Porto da Barra para ver el atardecer.",
+    pros: ["Cultura, música y gastronomía bahiana", "Porto da Barra: mar calmo y atardecer", "Buena base para otras playas"],
+    cons: ["Ciudad grande: cuidado con la seguridad de noche", "Playas urbanas llenas", "No es un plan de descanso"],
+    photo: { src: "https://upload.wikimedia.org/wikipedia/commons/8/8f/Salvador_Bahia_porto_da_barra_forte.jpg", page: "https://commons.wikimedia.org/wiki/File:Salvador_Bahia_porto_da_barra_forte.jpg", by: "André Koehne", lic: "Dominio público" } },
+  { id: "mangueseco", name: "Mangue Seco", zone: "SSA", gw: "SSA", lat: -11.460, lng: -37.351, time: "~4h",
+    desc: "Pueblito al final de Bahía, entre el río Real y dunas enormes; se llega en lancha.",
+    pros: ["Dunas y paisaje único", "Casi sin turismo", "Paseos en buggy"],
+    cons: ["Muy lejos", "Pocos servicios", "Poco para hacer más allá de la playa"],
+    photo: { src: WM + "e/e1/Dunas_Mangue_Seco.jpg/960px-Dunas_Mangue_Seco.jpg", page: "https://commons.wikimedia.org/wiki/File:Dunas_Mangue_Seco.jpg", by: "Hansfotos", lic: "CC BY-SA 4.0" } },
+  // Maceió (MCZ)
+  { id: "milagres", name: "São Miguel dos Milagres", zone: "MCZ", gw: "MCZ", lat: -9.265, lng: -35.370, time: "~1h45", priced: "milagres",
+    desc: "La Ruta Ecológica de los Milagros: posadas boutique frente a piscinas naturales de agua turquesa.",
+    pros: ["Muy romántico y tranquilo", "Piscinas naturales en marea baja", "Posadas de alto nivel"],
+    cons: ["Caro", "Poca vida nocturna", "Las piscinas dependen de la marea"],
+    photo: { src: WM + "f/fa/Praia_em_S%C3%A3o_Miguel_dos_Milagres._%285271972388%29.jpg/960px-Praia_em_S%C3%A3o_Miguel_dos_Milagres._%285271972388%29.jpg", page: "https://commons.wikimedia.org/wiki/File:Praia_em_S%C3%A3o_Miguel_dos_Milagres._(5271972388).jpg", by: "Pedro Belasco", lic: "CC BY-SA 2.0" } },
+  { id: "patacho", name: "Praia do Patacho", zone: "MCZ", gw: "MCZ", lat: -9.205, lng: -35.327, time: "~2h",
+    desc: "Para muchos, de las playas más lindas de Brasil: cocoteros, arrecifes y casi nadie.",
+    pros: ["Playa espectacular y vacía", "Santuario de manatíes cerca", "Aún más tranquilo que Milagres"],
+    cons: ["Muy pocos servicios", "Necesitan auto"],
+    photo: { src: WM + "d/dc/Praia_do_Patacho_-_Alagoas_%2811741929493%29.jpg/960px-Praia_do_Patacho_-_Alagoas_%2811741929493%29.jpg", page: "https://commons.wikimedia.org/wiki/File:Praia_do_Patacho_-_Alagoas_(11741929493).jpg", by: "Cícero R. C. Omena", lic: "CC BY 2.0" } },
+  { id: "maragogi", name: "Maragogi", zone: "MCZ", gw: "MCZ", lat: -9.012, lng: -35.222, time: "~2h15",
+    desc: "Las Galés: piscinas naturales a 6 km de la costa, el \"Caribe brasileño\".",
+    pros: ["Agua turquesa increíble", "Mucha infraestructura", "Excursiones fáciles"],
+    cons: ["Masivo, lleno de excursiones", "Las Galés tienen cupo y dependen de la marea", "Muchos resorts"],
+    photo: { src: WM + "6/69/Maragogi_-_Alagoas_-_Brasil._%2816354731032%29.jpg/960px-Maragogi_-_Alagoas_-_Brasil._%2816354731032%29.jpg", page: "https://commons.wikimedia.org/wiki/File:Maragogi_-_Alagoas_-_Brasil._(16354731032).jpg", by: "Marinelson Almeida", lic: "CC BY 2.0" } },
+  { id: "frances", name: "Praia do Francês", zone: "MCZ", gw: "MCZ", lat: -9.772, lng: -35.838, time: "~30 min",
+    desc: "Playa protegida por arrecife: mar calmo de un lado y surf del otro.",
+    pros: ["Cerca del aeropuerto", "Mar calmo para nadar", "Buena oferta de paradores"],
+    cons: ["Muy concurrida", "Ruido de los paradores"],
+    photo: { src: "https://upload.wikimedia.org/wikipedia/commons/1/17/Praia_do_Franc%C3%AAs_-_Lazer.jpg", page: "https://commons.wikimedia.org/wiki/File:Praia_do_Franc%C3%AAs_-_Lazer.jpg", by: "guiapraiadofrances.com.br", lic: "CC BY-SA 3.0" } },
+  { id: "gunga", name: "Praia do Gunga", zone: "MCZ", gw: "MCZ", lat: -9.837, lng: -35.897, time: "~45 min",
+    desc: "Lengua de arena entre laguna y mar, rodeada de cocoteros y acantilados.",
+    pros: ["Paisaje de postal", "Mar calmo", "Paseos en buggy por los acantilados"],
+    cons: ["Acceso pago por terreno privado", "Lleno de excursiones durante el día"],
+    photo: { src: WM + "d/d7/Praia_do_Gunga_%283%29_-_Alagoas.jpg/960px-Praia_do_Gunga_%283%29_-_Alagoas.jpg", page: "https://commons.wikimedia.org/wiki/File:Praia_do_Gunga_(3)_-_Alagoas.jpg", by: "Beto Quissak", lic: "CC BY-SA 4.0" } },
+  { id: "pajucara", name: "Pajuçara (Maceió)", zone: "MCZ", gw: "MCZ", lat: -9.666, lng: -35.712, time: "~30 min",
+    desc: "Playa urbana de Maceió; en jangada se llega a piscinas naturales mar adentro.",
+    pros: ["Todo a pie, muchos servicios", "Piscinas naturales en jangada", "Buena gastronomía"],
+    cons: ["Urbano", "No es un plan de descanso"],
+    photo: { src: WM + "6/69/Praia_Paju%C3%A7ara_Macei%C3%B3_04_2015_3253.JPG/960px-Praia_Paju%C3%A7ara_Macei%C3%B3_04_2015_3253.JPG", page: "https://commons.wikimedia.org/wiki/File:Praia_Paju%C3%A7ara_Macei%C3%B3_04_2015_3253.JPG", by: "Mariordo", lic: "CC BY-SA 4.0" } },
+  // Natal (NAT)
+  { id: "pipa", name: "Pipa", zone: "NAT", gw: "NAT", lat: -6.229, lng: -35.047, time: "~1h30", priced: "pipa",
+    desc: "Pueblo sobre acantilados con delfines en la Baía dos Golfinhos y la mejor oferta gastronómica del Nordeste.",
+    pros: ["Delfines y playas lindas a pie", "Mucha gastronomía y noche", "Buena oferta de posadas"],
+    cons: ["Las playas dependen de la marea", "Lleno y caro en enero", "Calle principal ruidosa"],
+    photo: { src: "https://upload.wikimedia.org/wikipedia/commons/c/cb/Praia_da_Pipa_-_Rio_Grande_do_Norte_%28RN%29.jpg", page: "https://commons.wikimedia.org/wiki/File:Praia_da_Pipa_-_Rio_Grande_do_Norte_(RN).jpg", by: "Danilomhadek", lic: "CC BY-SA 4.0" } },
+  { id: "sibauma", name: "Barra do Cunhaú y Sibaúma", zone: "NAT", gw: "NAT", lat: -6.300, lng: -35.020, time: "~1h45",
+    desc: "Playas tranquilas al sur de Pipa, con paseos en jangada por el río.",
+    pros: ["Calma total a 15 min de Pipa", "Paseos en jangada y manglares", "Más barato que Pipa"],
+    cons: ["Pocos restaurantes", "Necesitan auto"],
+    photo: { src: "https://upload.wikimedia.org/wikipedia/commons/6/6c/Barra_de_Cunha%C3%BA.jpg", page: "https://commons.wikimedia.org/wiki/File:Barra_de_Cunha%C3%BA.jpg", by: "Pedro Murta", lic: "CC BY 2.0" } },
+  { id: "gostoso", name: "São Miguel do Gostoso", zone: "NAT", gw: "NAT", lat: -5.123, lng: -35.636, time: "~2h",
+    desc: "Pueblo ventoso y relajado, meca del kitesurf con atardeceres largos.",
+    pros: ["Kitesurf y windsurf", "Ambiente relajado y posadas con onda", "Poco masificado"],
+    cons: ["Viento constante", "Lejos de todo", "Poca noche"],
+    photo: { src: WM + "5/59/S%C3%A3o_Miguel_do_Gostoso%2C_Rio_Grande_do_Norte.jpg/960px-S%C3%A3o_Miguel_do_Gostoso%2C_Rio_Grande_do_Norte.jpg", page: "https://commons.wikimedia.org/wiki/File:S%C3%A3o_Miguel_do_Gostoso,_Rio_Grande_do_Norte.jpg", by: "Otávio Nogueira", lic: "CC BY 2.0" } },
+  { id: "genipabu", name: "Genipabu", zone: "NAT", gw: "NAT", lat: -5.702, lng: -35.214, time: "~45 min",
+    desc: "Dunas gigantes, lagunas y paseos en buggy a pocos minutos de Natal.",
+    pros: ["Paseos en buggy y dromedario", "Lagunas para bañarse", "Cerca del aeropuerto"],
+    cons: ["Muy de excursión: mucha gente de día", "Poco para quedarse varios días"],
+    photo: { src: WM + "0/06/Genipabu_2.jpg/960px-Genipabu_2.jpg", page: "https://commons.wikimedia.org/wiki/File:Genipabu_2.jpg", by: "Fabricio Ferreira Silva", lic: "CC BY-SA 3.0" } },
+  { id: "maracajau", name: "Maracajaú", zone: "NAT", gw: "NAT", lat: -5.391, lng: -35.315, time: "~1h",
+    desc: "Arrecifes mar adentro (los parrachos) con agua clara para snorkel.",
+    pros: ["Snorkel en piscinas naturales", "Tranquilo", "Cerca de Natal"],
+    cons: ["La excursión depende de la marea", "Pueblo sin mucho encanto"],
+    photo: { src: WM + "d/de/Praia_de_Maracaja%C3%BA.jpg/960px-Praia_de_Maracaja%C3%BA.jpg", page: "https://commons.wikimedia.org/wiki/File:Praia_de_Maracaja%C3%BA.jpg", by: "Túllio F", lic: "CC BY-SA 4.0" } },
+  { id: "baiaformosa", name: "Baía Formosa", zone: "NAT", gw: "NAT", lat: -6.369, lng: -35.004, time: "~2h",
+    desc: "Pueblo de pescadores con mata atlántica y olas, lejos del turismo masivo.",
+    pros: ["Virgen y auténtico", "Surf", "Barato"],
+    cons: ["Muy pocos servicios", "Lejos"],
+    photo: { src: WM + "4/43/Ba%C3%ADa_Formosa%2C_Natal_Rio_Grande_do_Norte.JPG/960px-Ba%C3%ADa_Formosa%2C_Natal_Rio_Grande_do_Norte.JPG", page: "https://commons.wikimedia.org/wiki/File:Ba%C3%ADa_Formosa,_Natal_Rio_Grande_do_Norte.JPG", by: "Helobap", lic: "CC BY-SA 4.0" } },
+  { id: "pontanegra", name: "Ponta Negra (Natal)", zone: "NAT", gw: "NAT", lat: -5.879, lng: -35.169, time: "~40 min",
+    desc: "La playa urbana de Natal, frente al Morro do Careca.",
+    pros: ["Todo cerca y muchos servicios", "Buena base para excursiones", "Vida nocturna"],
+    cons: ["Playa urbana con edificios", "Poco romántico", "Muchos vendedores ambulantes"],
+    photo: { src: WM + "b/b7/Alex_Regis_Morro_do_Careca_Ponta_Negra_Natal_RN_%2840261556354%29.jpg/960px-Alex_Regis_Morro_do_Careca_Ponta_Negra_Natal_RN_%2840261556354%29.jpg", page: "https://commons.wikimedia.org/wiki/File:Alex_Regis_Morro_do_Careca_Ponta_Negra_Natal_RN_(40261556354).jpg", by: "MTur Destinos", lic: "Dominio público" } },
+  // Ceará (FOR / JJD)
+  { id: "jeri", name: "Jericoacoara", zone: "CE", gw: "JJD", lat: -2.795, lng: -40.513, time: "~35 min", priced: "jeri",
+    desc: "Pueblo de calles de arena entre dunas y lagunas, famoso por el atardecer desde la duna y la Pedra Furada.",
+    pros: ["Paisaje único: dunas, lagunas, Pedra Furada", "Pueblo lindo con buena noche", "Lagoa do Paraíso y Lagoa Azul cerca"],
+    cons: ["Llegar cuesta: vuelo caro a JJD o 4–5 h desde Fortaleza", "Caro en enero", "Mucho viento"],
+    photo: { src: WM + "f/fa/Pedra_Furada_de_Jericoacoara_2026.jpg/960px-Pedra_Furada_de_Jericoacoara_2026.jpg", page: "https://commons.wikimedia.org/wiki/File:Pedra_Furada_de_Jericoacoara_2026.jpg", by: "Daniel BP BR", lic: "CC0" } },
+  { id: "prea", name: "Preá", zone: "CE", gw: "JJD", lat: -2.815, lng: -40.422, time: "~30 min",
+    desc: "Pueblito de kite a 12 km de Jeri, con posadas boutique sobre la playa.",
+    pros: ["Más tranquilo que Jeri", "Kitesurf", "Cerca de Jeri para salir de noche"],
+    cons: ["Viento fuerte", "Pocos restaurantes", "Playa sin sombra"],
+    photo: { src: WM + "d/d9/Praia_do_Pre%C3%A1-13_%2853270615813%29.jpg/960px-Praia_do_Pre%C3%A1-13_%2853270615813%29.jpg", page: "https://commons.wikimedia.org/wiki/File:Praia_do_Pre%C3%A1-13_(53270615813).jpg", by: "Otávio Nogueira", lic: "CC BY 2.0" } },
+  { id: "guriu", name: "Guriú", zone: "CE", gw: "JJD", lat: -2.865, lng: -40.600, time: "~40 min",
+    desc: "Aldea junto a la laguna y el río, del otro lado de Jeri, con hamacas sobre el agua.",
+    pros: ["Silencio total", "Laguna y río calmos", "Cerca de Jeri en buggy"],
+    cons: ["Muy poca oferta", "Acceso por arena o balsa"],
+    photo: { src: WM + "8/8b/Guri%C3%BA-7_%2853266264212%29.jpg/960px-Guri%C3%BA-7_%2853266264212%29.jpg", page: "https://commons.wikimedia.org/wiki/File:Guri%C3%BA-7_(53266264212).jpg", by: "Otávio Nogueira", lic: "CC BY 2.0" } },
+  { id: "canoa", name: "Canoa Quebrada", zone: "CE", gw: "FOR", lat: -4.527, lng: -37.712, time: "~3h",
+    desc: "Pueblo hippie sobre acantilados rojos, con paseos en buggy y una calle principal llena de bares.",
+    pros: ["Acantilados rojos espectaculares", "Buena noche y ambiente", "Más barato que Jeri"],
+    cons: ["Lejos de Fortaleza", "Viento", "Algo descuidado"],
+    photo: { src: WM + "2/2d/Apr2024._Canoa_Quebrada%2C_state_of_Cear%C3%A1%2C_Brazil_18.jpg/960px-Apr2024._Canoa_Quebrada%2C_state_of_Cear%C3%A1%2C_Brazil_18.jpg", page: "https://commons.wikimedia.org/wiki/File:Apr2024._Canoa_Quebrada,_state_of_Cear%C3%A1,_Brazil_18.jpg", by: "Ridiculopathy", lic: "CC0" } },
+  { id: "cumbuco", name: "Cumbuco", zone: "CE", gw: "FOR", lat: -3.627, lng: -38.729, time: "~45 min",
+    desc: "Playa de kite cerca de Fortaleza, con dunas y lagunas para paseos en buggy.",
+    pros: ["Cerca del aeropuerto", "Kitesurf y buggy", "Resorts con buena relación precio-calidad"],
+    cons: ["Viento muy fuerte", "Poco encanto de pueblo", "Edificios y resorts"],
+    photo: { src: WM + "1/13/Praia_do_cumbuco.jpg/960px-Praia_do_cumbuco.jpg", page: "https://commons.wikimedia.org/wiki/File:Praia_do_cumbuco.jpg", by: "Fabiobarros", lic: "CC BY-SA 4.0" } },
+  { id: "flecheiras", name: "Flecheiras", zone: "CE", gw: "FOR", lat: -3.221, lng: -39.269, time: "~2h",
+    desc: "Pueblo de pescadores con piscinas naturales en marea baja y posadas tranquilas.",
+    pros: ["Muy tranquilo", "Piscinas naturales", "Auténtico"],
+    cons: ["Pocos servicios", "Algas en la orilla con marea baja"],
+    photo: { src: "https://upload.wikimedia.org/wikipedia/commons/1/19/Trairi_-_State_of_Cear%C3%A1%2C_62690-000%2C_Brazil_-_panoramio.jpg", page: "https://commons.wikimedia.org/wiki/File:Trairi_-_State_of_Cear%C3%A1,_62690-000,_Brazil_-_panoramio.jpg", by: "jjandson", lic: "CC BY-SA 3.0" } },
+  { id: "icarai", name: "Icaraí de Amontada", zone: "CE", gw: "FOR", lat: -3.016, lng: -39.647, time: "~3h",
+    desc: "Playa larga y vacía con lodges boutique de kite.",
+    pros: ["Lodges muy lindos", "Kite y calma", "Poca gente"],
+    cons: ["Remoto", "Ventoso", "Solo para descansar"],
+    photo: { src: WM + "2/27/Praia_icarai_de_amontada_-_ceara.jpg/960px-Praia_icarai_de_amontada_-_ceara.jpg", page: "https://commons.wikimedia.org/wiki/File:Praia_icarai_de_amontada_-_ceara.jpg", by: "Fabiobarros", lic: "CC BY-SA 4.0" } },
+  { id: "morrobranco", name: "Morro Branco", zone: "CE", gw: "FOR", lat: -4.159, lng: -38.122, time: "~1h30",
+    desc: "Acantilados y laberintos de arenas de colores frente al mar.",
+    pros: ["Paisaje muy lindo", "Cerca de Fortaleza", "Buggy por los acantilados"],
+    cons: ["Muy de excursión", "Pocas posadas buenas"],
+    photo: { src: WM + "5/52/Fal%C3%A9sias_do_Morro_Branco_2.jpg/960px-Fal%C3%A9sias_do_Morro_Branco_2.jpg", page: "https://commons.wikimedia.org/wiki/File:Fal%C3%A9sias_do_Morro_Branco_2.jpg", by: "Jorge Andrade", lic: "CC BY 2.0" } },
+  // Fernando de Noronha (FEN)
+  { id: "noronha", name: "Fernando de Noronha", zone: "FEN", gw: "FEN", lat: -3.854, lng: -32.443, time: "5–10 min", priced: "noronha",
+    desc: "Archipiélago protegido con la Baía do Sancho, delfines y el mejor buceo de Brasil.",
+    pros: ["Las playas más lindas de Brasil", "Snorkel con tortugas y tiburones", "Cupos limitados: poca gente"],
+    cons: ["Muy caro (vuelos, posadas y tasas)", "Hay que reservar actividades y el acceso a Sancho", "Alojamiento simple para el precio"],
+    photo: { src: WM + "1/13/Ba%C3%ADa_do_Sancho_vista_do_alto.JPG/960px-Ba%C3%ADa_do_Sancho_vista_do_alto.JPG", page: "https://commons.wikimedia.org/wiki/File:Ba%C3%ADa_do_Sancho_vista_do_alto.JPG", by: "Osaki", lic: "CC BY-SA 3.0" } },
+];
+
+const GUIDES = {
+  fln: {
+    options: FLN_OPTIONS, gw: "FLN", bounds: [[-28.70, -48.95], [-26.95, -48.35]], zoom: 11,
+    zones: {
+      isla: { label: "Isla de Florianópolis", tag: "Isla", color: "#0f766e" },
+      sur: { label: "Continente sur", tag: "Continente sur", color: "#3b6fd8" },
+      norte: { label: "Continente norte", tag: "Continente norte", color: "#c2410c" },
+    },
+    head: () => {
+      const g = GATEWAYS.FLN;
+      return `Todas estas opciones usan el mismo vuelo: ida y vuelta Buenos Aires ↔ Florianópolis desde <b>${usd(g.early.price)}</b> p/p (${fmtRange(g.early.d1, g.early.d2)}) o <b>${usd(g.late.price)}</b> p/p (${fmtRange(g.late.d1, g.late.d2)}), JetSMART directo de 2 h.`;
+    },
+  },
+  ne: {
+    options: NE_OPTIONS, bounds: [[-14.0, -40.9], [-2.6, -32.3]], zoom: 10,
+    zones: {
+      SSA: { label: "Bahía (SSA)", tag: "Bahía", color: "#7c3aed" },
+      MCZ: { label: "Alagoas (MCZ)", tag: "Alagoas", color: "#059669" },
+      NAT: { label: "Rio Grande do Norte (NAT)", tag: "RN", color: "#0891b2" },
+      CE: { label: "Ceará (FOR / JJD)", tag: "Ceará", color: "#ca8a04" },
+      FEN: { label: "Noronha (FEN)", tag: "Noronha", color: "#e11d48" },
+    },
+    head: () => `Vuelo ida y vuelta más barato desde Buenos Aires, por persona:
+      <table class="gwtable"><tr><th>Aeropuerto</th><th>Principios de enero</th><th>Fines de enero</th></tr>
+      ${["SSA", "MCZ", "NAT", "FOR", "JJD", "FEN"].map((c) => { const g = GATEWAYS[c]; return `<tr><td>${g.name} (${c})</td><td>${usd(g.early.price)} · ${fmtRange(g.early.d1, g.early.d2)}</td><td>${usd(g.late.price)} · ${fmtRange(g.late.d1, g.late.d2)}</td></tr>`; }).join("")}
+      </table>`,
+  },
+};
+const BRAZIL_BOUNDS = [[-35.5, -59], [-1.5, -31.5]];
+state.tab = "compare";
+for (const [key, g] of Object.entries(GUIDES)) {
+  g.layer = L.layerGroup();
+  g.zonesOn = new Set(Object.keys(g.zones));
+  g.sel = null;
+  const box = document.getElementById(`${key}Zones`);
+  box.innerHTML = Object.entries(g.zones).map(([z, v]) =>
+    `<label class="chk"><input type="checkbox" data-zone="${z}" checked><span class="dot" style="background:${v.color}"></span>${v.label}</label>`).join("");
+  box.querySelectorAll("input").forEach((i) => i.addEventListener("change", () => {
+    if (i.checked) g.zonesOn.add(i.dataset.zone); else g.zonesOn.delete(i.dataset.zone);
+    drawGuide(key);
+  }));
+}
+
+function drawGuide(key) {
+  const g = GUIDES[key];
+  document.getElementById(`${key}Head`).innerHTML = g.head();
+  const shown = g.options.filter((o) => g.zonesOn.has(o.zone));
+  g.layer.clearLayers();
+  for (const code of new Set(shown.map((o) => o.gw || g.gw))) {
+    const a = GATEWAYS[code];
+    L.marker([a.lat, a.lng], { icon: L.divIcon({ className: "", html: `<span class="plane">✈ ${code}</span>` }), zIndexOffset: 500 })
+      .bindPopup(`<b>Aeropuerto de ${a.name} (${code})</b>`).addTo(g.layer);
+  }
+  document.getElementById(`${key}List`).innerHTML = shown.map((o) => {
+    const n = g.options.indexOf(o) + 1;
+    const z = g.zones[o.zone];
+    const code = o.gw || g.gw;
     const p = o.priced && PRICED.find((x) => x.id === o.priced);
     const best = p && Math.min(cost(p, "early").total, cost(p, "late").total);
     const credit = `Foto: <a href="${o.photo.page}" target="_blank" rel="noopener">${o.photo.by || "Wikimedia Commons"}</a> · ${o.photo.lic}`;
-    return `<article class="fcard ${state.flnSel === o.id ? "sel" : ""}" id="fln-${o.id}" data-id="${o.id}">
-      <div class="ph"><img src="${o.photo.src}"${o.photo.src.includes("/960px-") ? ` srcset="${o.photo.src.replace("/960px-", "/500px-")} 500w, ${o.photo.src} 960w" sizes="(max-width: 900px) 100vw, 420px"` : ""} alt="${o.name}" loading="lazy" decoding="async"><span class="fnum ${o.zone}">${n}</span></div>
+    return `<article class="fcard ${g.sel === o.id ? "sel" : ""}" id="${key}-${o.id}" data-id="${o.id}">
+      <div class="ph"><img src="${o.photo.src}"${o.photo.src.includes("/960px-") ? ` srcset="${o.photo.src.replace("/960px-", "/500px-")} 500w, ${o.photo.src} 960w" sizes="(max-width: 900px) 100vw, 420px"` : ""} alt="${o.name}" loading="lazy" decoding="async"><span class="fnum" style="background:${z.color}">${n}</span></div>
       <div class="fbody">
-        <h3>${o.name}<span class="ztag ${o.zone}">${ZONES[o.zone]}</span></h3>
-        <div class="meta">⏱ ${o.time} desde el aeropuerto</div>
+        <h3>${o.name}<span class="ztag" style="background:${z.color}">${z.tag}</span></h3>
+        <div class="meta">⏱ ${o.time} desde el aeropuerto de ${GATEWAYS[code].name} (${code})</div>
         ${best ? `<span class="quoted">Cotizado en Comparativo: desde ${usd(best)} para 2</span>` : ""}
         <p>${o.desc}</p>
         <div class="pc"><ul class="pros">${o.pros.map((x) => `<li>${x}</li>`).join("")}</ul><ul class="cons">${o.cons.map((x) => `<li>${x}</li>`).join("")}</ul></div>
@@ -584,25 +782,26 @@ function drawFln() {
       </div>
     </article>`;
   }).join("") || `<div class="note">Elegí al menos una zona.</div>`;
-  document.querySelectorAll("#flnList .fcard").forEach((c) => c.addEventListener("click", (e) => {
+  document.querySelectorAll(`#${key}List .fcard`).forEach((c) => c.addEventListener("click", (e) => {
     if (e.target.closest("a")) return;
-    selectFln(c.dataset.id, true);
+    selectGuide(key, c.dataset.id, true);
   }));
   for (const o of shown) {
-    const n = FLN_OPTIONS.indexOf(o) + 1;
-    L.marker([o.lat, o.lng], { icon: L.divIcon({ className: "", html: `<span class="fnum ${o.zone} ${state.flnSel === o.id ? "sel" : ""}">${n}</span>` }), zIndexOffset: state.flnSel === o.id ? 1000 : 0 })
+    const n = g.options.indexOf(o) + 1;
+    L.marker([o.lat, o.lng], { icon: L.divIcon({ className: "", html: `<span class="fnum ${g.sel === o.id ? "sel" : ""}" style="background:${g.zones[o.zone].color}">${n}</span>` }), zIndexOffset: g.sel === o.id ? 1000 : 0 })
       .bindTooltip(`${n}. ${o.name} · ${o.time}`, { direction: "top", offset: [0, -12] })
-      .on("click", () => selectFln(o.id, false))
-      .addTo(flnLayer);
+      .on("click", () => selectGuide(key, o.id, false))
+      .addTo(g.layer);
   }
 }
 
-function selectFln(id, fly) {
-  state.flnSel = id;
-  drawFln();
-  const o = FLN_OPTIONS.find((x) => x.id === id);
-  if (fly && o) map.flyTo([o.lat, o.lng], 11, { duration: 0.8 });
-  document.getElementById(`fln-${id}`)?.scrollIntoView({ behavior: "smooth", block: isMobile() ? "start" : "nearest" });
+function selectGuide(key, id, fly) {
+  const g = GUIDES[key];
+  g.sel = id;
+  drawGuide(key);
+  const o = g.options.find((x) => x.id === id);
+  if (fly && o) map.flyTo([o.lat, o.lng], g.zoom, { duration: 0.8 });
+  document.getElementById(`${key}-${id}`)?.scrollIntoView({ behavior: "smooth", block: isMobile() ? "start" : "nearest" });
 }
 
 function setTab(tab) {
@@ -610,15 +809,17 @@ function setTab(tab) {
   document.querySelectorAll("#tabs button").forEach((b) => b.classList.toggle("on", b.dataset.tab === tab));
   if (isMobile()) window.scrollTo({ top: 0, behavior: "smooth" });
   document.getElementById("tab-compare").hidden = tab !== "compare";
-  document.getElementById("tab-fln").hidden = tab !== "fln";
-  if (tab === "fln") {
+  for (const key of Object.keys(GUIDES)) {
+    document.getElementById(`tab-${key}`).hidden = tab !== key;
+    if (key !== tab) GUIDES[key].layer.remove();
+  }
+  if (GUIDES[tab]) {
     Object.values(layers).forEach((l) => l.clearLayers());
     legend.remove();
-    flnLayer.addTo(map);
+    GUIDES[tab].layer.addTo(map);
     render();
-    map.fitBounds(FLN_BOUNDS, { padding: [20, 20] });
+    map.fitBounds(GUIDES[tab].bounds, { padding: [20, 20] });
   } else {
-    flnLayer.remove();
     legend.addTo(map);
     render();
     map.fitBounds(BRAZIL_BOUNDS, { padding: [10, 10] });
@@ -626,10 +827,6 @@ function setTab(tab) {
 }
 
 document.querySelectorAll("#tabs button").forEach((b) => b.addEventListener("click", () => setTab(b.dataset.tab)));
-document.querySelectorAll("#tab-fln input[data-zone]").forEach((i) => i.addEventListener("change", () => {
-  if (i.checked) state.flnZones.add(i.dataset.zone); else state.flnZones.delete(i.dataset.zone);
-  drawFln();
-}));
 
 document.querySelectorAll("#winSeg button").forEach((b) => b.addEventListener("click", () => {
   state.win = b.dataset.win;
