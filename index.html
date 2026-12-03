@@ -88,6 +88,20 @@
   .gwtable { width: 100%; margin-top: 6px; font-size: 12px; }
   .gwtable th, .gwtable td { padding: 4px 4px; text-align: left; white-space: normal; }
   .gwtable td:first-child { font-weight: 600; color: var(--ink); }
+  .tabs { overflow-x: auto; scrollbar-width: none; }
+  .tabs button { white-space: nowrap; }
+  .lg h2 { font-size: 15px; margin: 18px 0 6px; }
+  .lg h4 { font-size: 13px; margin: 10px 0 4px; }
+  .lg ul.info { margin: 6px 0 0; padding-left: 18px; font-size: 12.5px; }
+  .lg ul.info li { margin: 2px 0; }
+  .lg table.gwtable td { vertical-align: top; }
+  .stays td { white-space: normal; text-align: left; vertical-align: top; padding: 5px 4px; }
+  .stays td.num { text-align: right; white-space: nowrap; }
+  .stays tr.rec td { background: #fef3c7; }
+  .stays small { color: var(--muted); display: block; }
+  .recb { display: inline-block; background: #f59e0b; color: #fff; font-size: 10.5px; font-weight: 700; padding: 0 6px; border-radius: 8px; margin-left: 4px; }
+  .lg .rows div { display: block; padding: 5px 0; }
+  .lg .rows div span:first-child { font-weight: 700; color: var(--ink); margin-right: 6px; }
   .fnum.sel { outline: 3px solid var(--ink); }
   @media (max-width: 900px) {
     html, body { height: auto; }
@@ -104,7 +118,7 @@
     .legend { font-size: 11px; max-width: 210px; }
     .pc { grid-template-columns: 1fr; }
     .tabs { position: sticky; top: 42vh; top: 42svh; z-index: 4; background: var(--panel); margin: 6px -14px 12px; padding: 0 14px; }
-    .tabs button { flex: 1; padding: 12px 8px; }
+    .tabs button { flex: 1 0 auto; padding: 12px 10px; }
     #detail, .fcard { scroll-margin-top: calc(42svh + 56px); }
     .fnum { width: 22px; height: 22px; font-size: 11px; }
   }
@@ -118,6 +132,7 @@
       <button data-tab="compare" class="on">Comparativo</button>
       <button data-tab="fln">Desde Floripa</button>
       <button data-tab="ne">Nordeste</button>
+      <button data-tab="lagos">Región de los Lagos</button>
     </nav>
     <section id="tab-compare">
     <div class="sub">Desde Buenos Aires · 7 noches · 2 personas · vuelos ida y vuelta · fechas elegidas por el pasaje más barato · precios vistos el 2/12/2026 (USD)</div>
@@ -161,6 +176,15 @@
       <div class="controls" id="neZones"></div>
       <div id="neList"></div>
       <div class="foot">Tiempos aproximados en auto (o lancha, donde se indica) desde el aeropuerto de cada zona. Las opciones con precio también están en "Comparativo". Fotos: Wikimedia Commons, con autor y licencia en cada tarjeta.</div>
+    </section>
+
+    <section id="tab-lagos" hidden>
+      <div class="sub">Búzios · Arraial do Cabo · Cabo Frio (estado de Rio de Janeiro) · desde Buenos Aires · 7 noches · 2 personas · precios vistos el 2–3/12/2026</div>
+      <div class="lg" id="lagosHead"></div>
+      <div class="lg"><h2>🏖️ Playas</h2></div>
+      <div class="controls" id="lagosZones"></div>
+      <div id="lagosList"></div>
+      <div class="foot">Micros, transfers, tasas y paseos: sitios de 1001, OPC Tour, Kiwitaxi, Viaja na Milha y guías locales, consultados el 3/12/2026 (precios de micro de fechas de diciembre; en enero pueden subir). Airbnb: búsqueda con filtro "Cocina", 2 adultos, totales de 7 noches en USD; distancia a la playa y cocina verificadas en cada anuncio. Conversión: R$ 5,59 por dólar. Fotos: Wikimedia Commons, con autor y licencia en cada tarjeta.</div>
     </section>
   </aside>
   <div id="map"></div>
@@ -210,6 +234,14 @@ const GATEWAYS = {
     early: { d1: "2027-01-07", d2: "2027-01-14", price: 1052, desc: "LATAM, 1 escala, 13 h 50" },
     late:  { d1: "2027-01-28", d2: "2027-02-04", price: 995, desc: "Gol, 2 escalas, 9 h 35" },
     grid: { "01-03": 1282, "01-04": 1740, "01-05": 1302, "01-06": 1561, "01-07": 1052, "01-23": 1365, "01-24": 1278, "01-25": null, "01-26": 1160, "01-27": 1508, "01-28": 995 } },
+  GIG: { name: "Rio de Janeiro (Galeão)", lat: -22.809, lng: -43.250, q: "GIG",
+    early: { d1: "2027-01-07", d2: "2027-01-14", price: 594, desc: "JetSMART desde AEP, 1 escala, 5 h 45 (07:00 → 12:45). Directos: US$ 617 British Airways (13:35 → 16:30) o US$ 644 JetSMART (19:12 → 22:10)" },
+    late:  { d1: "2027-01-27", d2: "2027-02-03", price: 474, desc: "JetSMART directo desde EZE, 3 h (19:12 → 22:10). US$ 476 JetSMART desde AEP (15:57 → 18:55); US$ 522 LATAM (15:10 → 18:10)" },
+    grid: { "01-03": 728, "01-04": 704, "01-05": 704, "01-06": 675, "01-07": 594, "01-23": 556, "01-24": 589, "01-25": 502, "01-26": 512, "01-27": 474, "01-28": 487 } },
+  CFB: { name: "Cabo Frio", lat: -22.922, lng: -42.074, q: "CFB",
+    early: { d1: "2027-01-04", d2: "2027-01-11", price: 834, desc: "LATAM desde AEP, 1 escala, 8 h 25" },
+    late:  { d1: "2027-01-28", d2: "2027-02-04", price: 760, desc: "LATAM desde AEP, 1 escala, 7 h 15. Directo: US$ 950 Aerolíneas Argentinas (12:00 → 15:00)" },
+    grid: { "01-03": 1119, "01-04": 834, "01-05": null, "01-06": null, "01-07": 986, "01-23": 1176, "01-24": 987, "01-25": 837, "01-26": null, "01-27": null, "01-28": 760 } },
 };
 
 const AIR = (id, g, win) => `https://www.airbnb.com.ar/rooms/${id}?check_in=${GATEWAYS[g][win].d1}&check_out=${GATEWAYS[g][win].d2}&adults=2&currency=USD`;
@@ -710,6 +742,198 @@ const NE_OPTIONS = [
     photo: { src: WM + "1/13/Ba%C3%ADa_do_Sancho_vista_do_alto.JPG/960px-Ba%C3%ADa_do_Sancho_vista_do_alto.JPG", page: "https://commons.wikimedia.org/wiki/File:Ba%C3%ADa_do_Sancho_vista_do_alto.JPG", by: "Osaki", lic: "CC BY-SA 3.0" } },
 ];
 
+// ---------- Región de los Lagos (Búzios, Arraial do Cabo, Cabo Frio) ----------
+const BRL_USD = 5.59;
+const LAGOS = {
+  buzios: {
+    name: "Búzios", color: "#db2777", busBRL: 119.95,
+    photo: { src: "https://upload.wikimedia.org/wikipedia/commons/a/aa/Vista_da_Praia_de_Jo%C3%A3o_Fernandes%2C_Arma%C3%A7%C3%A3o_de_B%C3%BAzios%2C_RJ%2C_Brasil.jpg", page: "https://commons.wikimedia.org/wiki/File:Vista_da_Praia_de_Jo%C3%A3o_Fernandes,_Arma%C3%A7%C3%A3o_de_B%C3%BAzios,_RJ,_Brasil.jpg", by: "Yasmin Rollemberg", lic: "CC BY-SA 4.0" },
+    desc: "La más sofisticada de las tres: una península con más de 20 playas, la Rua das Pedras llena de restaurantes y bares, y la Orla Bardot. Ideal para combinar playa con salidas.",
+    pros: ["Mucha variedad de playas a pocos minutos", "La mejor gastronomía y vida nocturna de la zona", "Agua más templada que en Arraial"],
+    cons: ["La más cara de las tres", "Las playas del centro (Armação / Orla Bardot) dieron impropias para baño en 10 de 13 muestras del INEA en 2026; Geribá, Ferradura, João Fernandes y Azeda dieron aptas siempre", "Para las mejores playas hay que moverse en Uber, van o taxi acuático"],
+    bus: "1001 directo desde el aeropuerto GIG (Terminal 2): 09:20, 11:20, 15:20 y 19:20 · 3 h 54–4 h 24 · R$ 119,95 + tasas. Desde la Rodoviária Novo Rio: 9 a 15 por día, 3 h 10–4 h 15, R$ 92–177 según clase.",
+    shuttle: "Compartido: R$ 147–380 por persona (3–5 h). Privado: desde R$ 490–600 por auto, o Kiwitaxi desde US$ 128 (2 h 30–3 h).",
+    car: "178 km (~3 h) desde GIG.",
+    info: ["Paseo en goleta: R$ 80–95 por persona (2 h 30–3 h) + R$ 4 de embarque.", "No hay tasa de entrada para visitantes (el proyecto se archivó en noviembre de 2025). Estacionar en la calle: R$ 4,80 por hora.", "Para moverse: Uber R$ 15–22, vans R$ 5, taxi acuático R$ 20–30 por persona."],
+    stays: {
+      early: [
+        { t: "Depto luminoso cerca de Manguinhos", id: "1567261547601006251", price: 584, r: "5,0 (26)", d: "200 m de la playa de Manguinhos", rec: true },
+        { t: "Beach Brava", id: "861607984346803143", price: 591, r: "4,93 (56)", d: "1 min de la Orla Bardot (playas del centro)" },
+        { t: "Beach Brava 2", id: "1475488903492579844", price: 595, r: "5,0 (13)", d: "2 min de la Orla Bardot (playas del centro)" },
+        { t: "Casa di Zaia – Estudio 02", id: "1010126641784811454", price: 639, r: "4,85 (26)", d: "100 m de Praia dos Ossos" },
+        { t: "La Casita – centro", id: "22279875", price: 685, r: "4,83 (263)", d: "menos de 300 m de Praia do Canto" },
+      ],
+      late: [
+        { t: "La Casita – centro", id: "22279875", price: 585, r: "4,83 (263)", d: "menos de 300 m de Praia do Canto" },
+        { t: "Studio 6 – centro", id: "940070808791520289", price: 613, r: "4,86 (85)", d: "150 m / 3 min de Praia do Canto" },
+        { t: "Palima Geribá", id: "1349887571789416098", price: 726, r: "4,93 (30)", d: "150 m de Geribá", rec: true },
+        { t: "Chalé frente a la Praia do Forno", id: "3884584", price: 841, r: "4,89 (217)", d: "frente al mar" },
+      ],
+    },
+    recNote: { late: "Recomendado Palima Geribá aunque no es el más barato: Geribá dio apta en todas las muestras del INEA y las playas del centro, no." },
+  },
+  arraial: {
+    name: "Arraial do Cabo", color: "#0891b2", busBRL: 82.09,
+    photo: { src: "https://upload.wikimedia.org/wikipedia/commons/e/ec/Praia_do_Forno_em_Arraial_do_Cabo.jpg", page: "https://commons.wikimedia.org/wiki/File:Praia_do_Forno_em_Arraial_do_Cabo.jpg", by: "Igorfirebolt", lic: "CC BY-SA 4.0" },
+    desc: "El agua más transparente de la costa, el \"Caribe brasileño\": las Prainhas do Pontal do Atalaia, la Praia do Forno y el paseo en barco a la Ilha do Farol. Pueblo más simple y relajado.",
+    pros: ["Agua turquesa y muy clara", "Paseo en barco imperdible", "Más barata que Búzios"],
+    cons: ["Agua fría por la surgencia: 20–25 °C, y con viento del noreste puede bajar a 14–18 °C en pocas horas", "Muy llena en enero: barcos con cupo y playas del Pontal con rotación", "Poca vida nocturna"],
+    bus: "1001 directo desde GIG: 07:50 y 13:20 (para en São Pedro da Aldeia y Cabo Frio) · ~4 h 40 · R$ 82,09. Desde la Rodoviária Novo Rio: ~20 por día, 3 h 15–4 h, R$ 82–200 según clase.",
+    shuttle: "Compartido OPC Tour: R$ 180 por persona (salidas de GIG 09:00, 11:00, 15:30, 18:30 y 21:30; 3 h 30–4 h 30). Privado: Kiwitaxi desde US$ 112 por auto.",
+    car: "169 km (~2 h 40) desde GIG. Desde agosto de 2026 no pueden entrar autos particulares al Pontal do Atalaia.",
+    info: ["Paseo en barco desde la Praia dos Anjos: 3 h 30–4 h 30, R$ 60–180 por persona + R$ 15 de tasa de marina (efectivo o Pix).", "Pontal do Atalaia: taxi registrado R$ 20 por persona por tramo; las apps solo dejan y levantan.", "La Marina decide cada día si los barcos pueden desembarcar en la Ilha do Farol."],
+    stays: {
+      early: [
+        { t: "Espacio acogedor en Arraial", id: "30402635", price: 513, r: "4,84 (189)", d: "200 m de la Prainha", rec: true },
+        { t: "Loft Moriá 101, vista al mar", id: "1318183605246472765", price: 748, r: "4,95 (22)", d: "frente a Praia Grande, cruzando la calle" },
+        { t: "Loft Moriá 102", id: "1318267973688981696", price: 752, r: "4,97 (35)", d: "frente a Praia Grande, cruzando la calle" },
+        { t: "Ocean Refuge Loft", id: "1151462722256701756", price: 752, r: "4,87 (15)", d: "frente al mar (Prainha), cruzando la calle" },
+      ],
+      late: [
+        { t: "Casa al lado de Praia Grande", id: "1314842719345195779", price: 460, r: "4,95 (75)", d: "3 min caminando a Praia Grande", rec: true },
+        { t: "Loft con pileta en la terraza", id: "1542595898681213106", price: 583, r: "4,95 (40)", d: "a pocos pasos del mar (Prainha)" },
+        { t: "Condominio CasaBlanca", id: "8403038", price: 741, r: "4,97 (258)", d: "80 m / 2 min de la Prainha" },
+        { t: "Loft Design 603", id: "1214403187237735503", price: 749, r: "4,93 (106)", d: "a pocos pasos de la arena (Prainha)" },
+      ],
+    },
+    recNote: { late: "Praia Grande tiene agua más fría y con olas; la Prainha es más calma para nadar." },
+  },
+  cabofrio: {
+    name: "Cabo Frio", color: "#ea580c", busBRL: 76.24,
+    photo: { src: WM + "8/80/PlayaForteSaoMateo1-CaboFrio-Brasil-feb2016.jpg/960px-PlayaForteSaoMateo1-CaboFrio-Brasil-feb2016.jpg", page: "https://commons.wikimedia.org/wiki/File:PlayaForteSaoMateo1-CaboFrio-Brasil-feb2016.jpg", by: "Ezarate", lic: "CC BY-SA 3.0" },
+    desc: "La ciudad más grande de la región: Praia do Forte de arena blanquísima, dunas, el canal de Itajuru y precios más bajos. Buena base para visitar Arraial (20 min) y Búzios (40 min).",
+    pros: ["La más barata y con más servicios", "Praia do Forte: enorme y de arena muy blanca", "Base intermedia: Arraial a 20 min y Búzios a 40 min"],
+    cons: ["Ciudad grande y llena en enero, con menos encanto", "Festival de Verão del 15 al 17 de enero: rutas y alojamiento saturados", "Agua fría (la misma surgencia que en Arraial)"],
+    bus: "1001 directo desde GIG: 07:50, 10:40 y 13:20 · 3 h 40–4 h 10 · R$ 76–78. Desde la Rodoviária Novo Rio: decenas por día, 2 h 40–3 h 30, R$ 74–135.",
+    shuttle: "Compartido OPC Tour: R$ 180 por persona (3–4 h). Privado: Kiwitaxi desde US$ 112 por auto (~2 h 10).",
+    car: "165 km (~2 h 10) desde GIG.",
+    info: ["El aeropuerto de Cabo Frio (CFB) está a 10–15 min del centro (estimado).", "Micros Salineira entre ciudades: R$ 8,35 (línea 165 Búzios–Cabo Frio, línea 150 Cabo Frio–Arraial).", "No hay playas de la lista con alojamientos aptos en Praia das Conchas; se concentran en Forte, Dunas/Braga y Peró."],
+    stays: {
+      early: [
+        { t: "Container frente al mar 2", id: "37932260", price: 440, r: "4,95 (132)", d: "frente al mar (Praia das Dunas)", rec: true },
+        { t: "Pé na Areia – Malibu", id: "949356427957259559", price: 557, r: "4,86 (101)", d: "200 m / 2 min de Praia do Forte" },
+        { t: "Triplex en Praia das Dunas", id: "46592737", price: 642, r: "4,97 (60)", d: "50 m de la playa" },
+        { t: "Estudio en Praia do Forte", id: "1048482867529951484", price: 819, r: "4,96 (70)", d: "a 1 cuadra de Praia do Forte" },
+      ],
+      late: [
+        { t: "Loft Braga", id: "1560892769140751510", price: 336, r: "4,93 (28)", d: "100 m de Praia das Dunas", rec: true },
+        { t: "Pé na Areia – Malibu", id: "949356427957259559", price: 437, r: "4,86 (101)", d: "200 m / 2 min de Praia do Forte" },
+        { t: "Depto en la arena del Forte", id: "1100032902583049653", price: 573, r: "4,84 (91)", d: "50 m de la playa" },
+        { t: "Anchor Flat Peró", id: "1460521522489747994", price: 658, r: "5,0 (31)", d: "frente al mar, acceso directo a Praia do Peró" },
+      ],
+    },
+    recNote: { early: "El recomendado es un container reacondicionado: entero, con cocina y frente al mar, pero es una estadía poco convencional." },
+  },
+};
+
+const LAGOS_BEACHES = [
+  { id: "joaofernandes", name: "João Fernandes", zone: "buzios", lat: -22.747, lng: -41.874, time: "~3 h",
+    desc: "Bahía chica de agua turquesa y calma, con paradores y snorkel entre las piedras.",
+    pros: ["Agua clara y calma, ideal para nadar", "Snorkel"], cons: ["Muy llena al mediodía", "Paradores caros"],
+    photo: { src: "https://upload.wikimedia.org/wikipedia/commons/a/aa/Vista_da_Praia_de_Jo%C3%A3o_Fernandes%2C_Arma%C3%A7%C3%A3o_de_B%C3%BAzios%2C_RJ%2C_Brasil.jpg", page: "https://commons.wikimedia.org/wiki/File:Vista_da_Praia_de_Jo%C3%A3o_Fernandes,_Arma%C3%A7%C3%A3o_de_B%C3%BAzios,_RJ,_Brasil.jpg", by: "Yasmin Rollemberg", lic: "CC BY-SA 4.0" } },
+  { id: "azeda", name: "Azeda y Azedinha", zone: "buzios", lat: -22.744, lng: -41.880, time: "~3 h",
+    desc: "Dos playitas encajadas entre rocas, a las que se baja por una escalera desde el centro.",
+    pros: ["Muy lindas y cerca del centro", "Agua tranquila"], cons: ["Chicas: se llenan rápido", "Acceso por escaleras"],
+    photo: { src: WM + "5/58/Praia_da_Azeda_02.jpg/960px-Praia_da_Azeda_02.jpg", page: "https://commons.wikimedia.org/wiki/File:Praia_da_Azeda_02.jpg", by: "Halley Pacheco de Oliveira", lic: "CC BY-SA 3.0" } },
+  { id: "ruapedras", name: "Centro: Rua das Pedras y Orla Bardot", zone: "buzios", lat: -22.748, lng: -41.884, time: "~3 h",
+    desc: "El corazón de Búzios: calle empedrada con restaurantes, bares y tiendas, y el paseo costero.",
+    pros: ["Toda la vida nocturna a pie", "Base cómoda sin auto"], cons: ["Las playas del centro dieron impropias para baño casi todo 2026", "Ruidoso de noche"],
+    photo: { src: WM + "0/05/Rua_das_pedras.JPG/960px-Rua_das_pedras.JPG", page: "https://commons.wikimedia.org/wiki/File:Rua_das_pedras.JPG", by: "Isadoraacrd", lic: "CC BY-SA 3.0" } },
+  { id: "ferradura", name: "Ferradura", zone: "buzios", lat: -22.772, lng: -41.896, time: "~3 h",
+    desc: "Ensenada en forma de herradura, cerrada y sin olas, con casas y posadas alrededor.",
+    pros: ["Agua quieta, ideal para nadar o kayak", "Más tranquila que el centro"], cons: ["Hay que ir en auto, Uber o van", "Alojamiento caro cerca de la arena"],
+    photo: { src: WM + "c/c2/A_Ferradura.jpg/960px-A_Ferradura.jpg", page: "https://commons.wikimedia.org/wiki/File:A_Ferradura.jpg", by: "Carlos André Viana", lic: "CC BY-SA 3.0" } },
+  { id: "geriba", name: "Geribá", zone: "buzios", lat: -22.781, lng: -41.908, time: "~3 h",
+    desc: "La playa larga y joven de Búzios: olas, surf, beach clubs y atardeceres.",
+    pros: ["Playa amplia, siempre apta para baño", "Ambiente joven y beach clubs"], cons: ["Olas y viento algunos días", "A 10 min del centro"],
+    photo: { src: WM + "4/46/Praia_de_Gerib%C3%A1_deserta_durante_a_pandemia_de_COVID-19.jpg/960px-Praia_de_Gerib%C3%A1_deserta_durante_a_pandemia_de_COVID-19.jpg", page: "https://commons.wikimedia.org/wiki/File:Praia_de_Gerib%C3%A1_deserta_durante_a_pandemia_de_COVID-19.jpg", by: "Patrick Montenegro", lic: "CC0" } },
+  { id: "prainha", name: "Prainha", zone: "arraial", lat: -22.959, lng: -42.024, time: "~2 h 40",
+    desc: "Playa calma del lado de la bahía, la mejor para nadar en el pueblo; acá están muchos de los alojamientos aptos.",
+    pros: ["Agua calma y clara", "Muchos alojamientos cerca"], cons: ["Se llena los fines de semana"],
+    photo: { src: WM + "d/d3/Prainha_Arraial_do_Cabo.jpg/960px-Prainha_Arraial_do_Cabo.jpg", page: "https://commons.wikimedia.org/wiki/File:Prainha_Arraial_do_Cabo.jpg", by: "Noel Portugal", lic: "CC BY 2.0" } },
+  { id: "forno", name: "Praia do Forno", zone: "arraial", lat: -22.966, lng: -42.012, time: "~2 h 40 + sendero o barco",
+    desc: "Bahía turquesa rodeada de morros; se llega por un sendero corto desde la Praia dos Anjos o en barco.",
+    pros: ["Una de las más lindas de la región", "Agua cristalina"], cons: ["Sendero empinado con calor", "Agua fría"],
+    photo: { src: "https://upload.wikimedia.org/wikipedia/commons/e/ec/Praia_do_Forno_em_Arraial_do_Cabo.jpg", page: "https://commons.wikimedia.org/wiki/File:Praia_do_Forno_em_Arraial_do_Cabo.jpg", by: "Igorfirebolt", lic: "CC BY-SA 4.0" } },
+  { id: "atalaia", name: "Pontal do Atalaia y Prainhas", zone: "arraial", lat: -22.991, lng: -42.008, time: "~2 h 40 + taxi",
+    desc: "Las famosas Prainhas de arena blanca y agua turquesa, con miradores sobre el mar abierto.",
+    pros: ["La postal de Arraial", "Miradores espectaculares"], cons: ["Sin autos particulares desde 2026: taxi R$ 20 p/p por tramo", "Visitas por turnos de ~30 min en temporada"],
+    photo: { src: WM + "0/0f/Pontal_do_Atalaia_%28Arraial_do_Cabo_-_RJ%29.jpg/960px-Pontal_do_Atalaia_%28Arraial_do_Cabo_-_RJ%29.jpg", page: "https://commons.wikimedia.org/wiki/File:Pontal_do_Atalaia_(Arraial_do_Cabo_-_RJ).jpg", by: "Gladstone Peixoto Moraes", lic: "Dominio público" } },
+  { id: "anjos", name: "Praia dos Anjos", zone: "arraial", lat: -22.973, lng: -42.020, time: "~2 h 40",
+    desc: "El puerto de Arraial: de acá salen los barcos a la Ilha do Farol, Gruta Azul y Praia do Forno.",
+    pros: ["Punto de salida de todos los paseos", "Cerca del centro"], cons: ["Playa de puerto, no para quedarse", "Mucho movimiento de barcos"],
+    photo: { src: WM + "5/5b/Cais_na_Praia_dos_Anjos_-_panoramio.jpg/960px-Cais_na_Praia_dos_Anjos_-_panoramio.jpg", page: "https://commons.wikimedia.org/wiki/File:Cais_na_Praia_dos_Anjos_-_panoramio.jpg", by: "M.Pereira", lic: "CC BY 3.0" } },
+  { id: "forte", name: "Praia do Forte", zone: "cabofrio", lat: -22.889, lng: -42.013, time: "~2 h 10",
+    desc: "La playa principal de Cabo Frio: kilómetros de arena blanquísima junto al fuerte de São Mateus.",
+    pros: ["Enorme y muy linda", "Todo cerca: restaurantes y servicios"], cons: ["Muy llena en enero", "Agua fría"],
+    photo: { src: WM + "8/80/PlayaForteSaoMateo1-CaboFrio-Brasil-feb2016.jpg/960px-PlayaForteSaoMateo1-CaboFrio-Brasil-feb2016.jpg", page: "https://commons.wikimedia.org/wiki/File:PlayaForteSaoMateo1-CaboFrio-Brasil-feb2016.jpg", by: "Ezarate", lic: "CC BY-SA 3.0" } },
+  { id: "dunas", name: "Praia das Dunas", zone: "cabofrio", lat: -22.892, lng: -42.030, time: "~2 h 10",
+    desc: "Continuación de la Praia do Forte hacia el sur, con dunas blancas y menos gente.",
+    pros: ["Más tranquila que el Forte", "Los alojamientos aptos más baratos"], cons: ["Olas y viento", "Poca sombra"],
+    photo: { src: WM + "a/a1/Vista_da_Praia_das_Dunas%2C_Cabo_Frio_em_2015.jpg/960px-Vista_da_Praia_das_Dunas%2C_Cabo_Frio_em_2015.jpg", page: "https://commons.wikimedia.org/wiki/File:Vista_da_Praia_das_Dunas,_Cabo_Frio_em_2015.jpg", by: "Arielom10", lic: "CC BY-SA 4.0" } },
+  { id: "pero", name: "Praia do Peró", zone: "cabofrio", lat: -22.842, lng: -41.997, time: "~2 h 20",
+    desc: "Playa larga y salvaje dentro del Parque Estadual da Costa do Sol, con dunas y morro.",
+    pros: ["Naturaleza y poca urbanización", "Bandera Azul"], cons: ["Lejos del centro (15 min)", "Olas y viento"],
+    photo: { src: WM + "8/8d/CarlosErbsJr_Praia_do_Pero_Morro_do_Vigia_Cabo_Frio_RJ_%2826169593547%29.jpg/960px-CarlosErbsJr_Praia_do_Pero_Morro_do_Vigia_Cabo_Frio_RJ_%2826169593547%29.jpg", page: "https://commons.wikimedia.org/wiki/File:CarlosErbsJr_Praia_do_Pero_Morro_do_Vigia_Cabo_Frio_RJ_(26169593547).jpg", by: "MTur Destinos", lic: "Dominio público" } },
+  { id: "conchas", name: "Praia das Conchas", zone: "cabofrio", lat: -22.864, lng: -41.993, time: "~2 h 20",
+    desc: "Bahía chica y protegida entre morros, al lado del Peró.",
+    pros: ["Agua calma", "Linda y familiar"], cons: ["Chica y concurrida", "Pocos alojamientos aptos cerca"],
+    photo: { src: "https://upload.wikimedia.org/wikipedia/commons/d/d2/Praia_das_Conchas_-_Cabo_Frio_01.jpg", page: "https://commons.wikimedia.org/wiki/File:Praia_das_Conchas_-_Cabo_Frio_01.jpg", by: "Hudsonbrandao", lic: "CC BY-SA 3.0" } },
+];
+
+function lagosCost(town, win) {
+  const t = LAGOS[town];
+  const rec = t.stays[win].find((s) => s.rec);
+  const flight = GATEWAYS.GIG[win].price;
+  const bus = Math.round((2 * t.busBRL) / BRL_USD);
+  const perPerson = flight + bus + rec.price / 2;
+  return { flight, bus, stay: rec.price, perPerson, total: perPerson * 2 };
+}
+
+function lagosHead() {
+  const W = { early: "Principios de enero", late: "Fines de enero" };
+  const gig = GATEWAYS.GIG, cfb = GATEWAYS.CFB;
+  const flightRow = (code, win) => { const f = GATEWAYS[code][win]; return `<tr><td>${GATEWAYS[code].name} (${code})<br><small>${W[win]}</small></td><td>${fmtRange(f.d1, f.d2)}</td><td><b>${usd(f.price)}</b></td><td>${f.desc} · <a href="${GF(GATEWAYS[code].q, f.d1, f.d2)}" target="_blank" rel="noopener">ver</a></td></tr>`; };
+  const stayRows = (t, win) => t.stays[win].map((s) => `<tr class="${s.rec ? "rec" : ""}"><td><a href="${AIR(s.id, "GIG", win)}" target="_blank" rel="noopener">${s.t}</a>${s.rec ? `<span class="recb">RECOMENDADO</span>` : ""}<small>${s.d}</small></td><td class="num">★ ${s.r}</td><td class="num"><b>${usd(s.price)}</b><small>${usd(s.price / 2)} c/u</small></td></tr>`).join("");
+  const towns = Object.entries(LAGOS).map(([k, t]) => `
+    <article class="fcard" style="cursor:default">
+      <div class="ph"><img src="${t.photo.src}"${t.photo.src.includes("/960px-") ? ` srcset="${t.photo.src.replace("/960px-", "/500px-")} 500w, ${t.photo.src} 960w" sizes="(max-width: 900px) 100vw, 420px"` : ""} alt="${t.name}" loading="lazy" decoding="async"></div>
+      <div class="fbody">
+        <h3>${t.name}<span class="ztag" style="background:${t.color}">${t.name}</span></h3>
+        <p>${t.desc}</p>
+        <div class="pc"><ul class="pros">${t.pros.map((x) => `<li>${x}</li>`).join("")}</ul><ul class="cons">${t.cons.map((x) => `<li>${x}</li>`).join("")}</ul></div>
+        <h4>🚌 Cómo llegar desde el aeropuerto de Rio (GIG)</h4>
+        <div class="rows">
+          <div><span>Micro</span><span>${t.bus}</span></div>
+          <div><span>Transfer</span><span>${t.shuttle}</span></div>
+          <div><span>Auto</span><span>${t.car}</span></div>
+        </div>
+        <h4>ℹ️ Para saber</h4>
+        <ul class="info">${t.info.map((x) => `<li>${x}</li>`).join("")}</ul>
+        ${["early", "late"].map((win) => `
+          <h4>🏠 Airbnb · ${fmtRange(gig[win].d1, gig[win].d2)} · 7 noches</h4>
+          <table class="stays">${stayRows(t, win)}</table>
+          ${t.recNote?.[win] ? `<div class="note" style="margin-top:4px">${t.recNote[win]}</div>` : ""}`).join("")}
+        <div class="credit">Foto: <a href="${t.photo.page}" target="_blank" rel="noopener">${t.photo.by}</a> · ${t.photo.lic}</div>
+      </div>
+    </article>`).join("");
+  return `
+    <h2>✈️ Vuelos desde Buenos Aires (ida y vuelta, por persona)</h2>
+    <table class="gwtable"><tr><th>Aeropuerto</th><th>Fechas</th><th>Precio</th><th>Detalle</th></tr>
+      ${flightRow("GIG", "early")}${flightRow("GIG", "late")}${flightRow("CFB", "early")}${flightRow("CFB", "late")}
+    </table>
+    <div class="note">Volar a <b>Rio (GIG)</b> sale US$ 240–290 menos por persona que a <b>Cabo Frio (CFB)</b>, pero suma 2 h 10–4 h 30 de ruta. CFB está a 15 min de Arraial y a ~50 min de Búzios; el directo de Aerolíneas (US$ 950, 28 ene–4 feb) ahorra todo el viaje por tierra.</div>
+    <div class="note"><b>Ojo con los horarios:</b> el vuelo más barato de principios de enero llega a GIG a las 12:45; el micro directo de las 13:20 a Arraial y Cabo Frio queda muy justo, el de las 15:20 a Búzios es cómodo. El de fines de enero llega a las 22:10, cuando ya no hay micros directos: transfer privado (US$ 112–128 por auto) o una noche en Rio. El de AEP de las 15:57 (US$ 2 más) llega a las 18:55 y permite tomar micros desde la Rodoviária Novo Rio (salen hasta ~21:30 a Búzios y hasta ~23:58 a Arraial).</div>
+    <h2>💵 Cuánto sale (vuelo a GIG + micro ida y vuelta + Airbnb recomendado)</h2>
+    <table class="gwtable"><tr><th>Destino</th><th>${fmtRange(gig.early.d1, gig.early.d2)}</th><th>${fmtRange(gig.late.d1, gig.late.d2)}</th></tr>
+      ${Object.keys(LAGOS).map((k) => { const e = lagosCost(k, "early"), l = lagosCost(k, "late"); return `<tr><td>${LAGOS[k].name}</td><td><b>${usd(e.perPerson)}</b> p/p<br><small>${usd(e.total)} para 2</small></td><td><b>${usd(l.perPerson)}</b> p/p<br><small>${usd(l.total)} para 2</small></td></tr>`; }).join("")}
+    </table>
+    <div class="note">Por persona = vuelo + micro 1001 directo desde GIG ida y vuelta (sin tasas de reserva) + la mitad del Airbnb recomendado. No incluye traslados locales, paseos ni un transfer privado si llegan de noche.</div>
+    <div class="weather wet">Clima: INMET y MetSul esperan lluvias por encima de lo normal en partes del estado de Rio en diciembre por El Niño; no hay pronóstico específico para la región en enero. La Región de los Lagos es de las zonas más secas del estado (normal de enero: ~104 mm y ~8 días de lluvia, máximas de ~31 °C).</div>
+    <h2>🗺️ Las tres opciones</h2>
+    ${towns}`;
+}
+
 const GUIDES = {
   fln: {
     options: FLN_OPTIONS, gw: "FLN", bounds: [[-28.70, -48.95], [-26.95, -48.35]], zoom: 11,
@@ -737,6 +961,11 @@ const GUIDES = {
       ${["SSA", "MCZ", "NAT", "FOR", "JJD", "FEN"].map((c) => { const g = GATEWAYS[c]; return `<tr><td>${g.name} (${c})</td><td>${usd(g.early.price)} · ${fmtRange(g.early.d1, g.early.d2)}</td><td>${usd(g.late.price)} · ${fmtRange(g.late.d1, g.late.d2)}</td></tr>`; }).join("")}
       </table>`,
   },
+  lagos: {
+    options: LAGOS_BEACHES, gw: "GIG", airports: ["GIG", "CFB"], bounds: [[-23.05, -43.35], [-22.70, -41.85]], zoom: 13,
+    zones: Object.fromEntries(Object.entries(LAGOS).map(([k, t]) => [k, { label: t.name, tag: t.name, color: t.color }])),
+    head: lagosHead,
+  },
 };
 const BRAZIL_BOUNDS = [[-35.5, -59], [-1.5, -31.5]];
 state.tab = "compare";
@@ -758,7 +987,7 @@ function drawGuide(key) {
   document.getElementById(`${key}Head`).innerHTML = g.head();
   const shown = g.options.filter((o) => g.zonesOn.has(o.zone));
   g.layer.clearLayers();
-  for (const code of new Set(shown.map((o) => o.gw || g.gw))) {
+  for (const code of new Set([...(g.airports || []), ...shown.map((o) => o.gw || g.gw)])) {
     const a = GATEWAYS[code];
     L.marker([a.lat, a.lng], { icon: L.divIcon({ className: "", html: `<span class="plane">✈ ${code}</span>` }), zIndexOffset: 500 })
       .bindPopup(`<b>Aeropuerto de ${a.name} (${code})</b>`).addTo(g.layer);
